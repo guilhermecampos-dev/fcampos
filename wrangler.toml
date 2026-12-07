@@ -1,0 +1,30 @@
+name = "fcampos"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Banco de dados (Cloudflare D1). Localmente roda num SQLite dentro de .wrangler/.
+# O database_id real só é preciso na hora de publicar (npx wrangler d1 create fcampos).
+# Telas (HTML/CSS/JS sem build). /api/* sempre vai para o Worker.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fcampos"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Sincronização automática: 06h e 18h (horário de Brasília = UTC-3).
+# O Meu Pluggy atualiza os bancos a cada 24 h; duas leituras por dia pegam a atualização cedo.
+[triggers]
+crons = ["0 9 * * *", "0 21 * * *"]
+
+[vars]
+# Quantos dias buscar na primeira sincronização de uma conta (a Pluggy guarda até ~12 meses).
+DIAS_PRIMEIRA_CARGA = "365"
+# Nas sincronizações seguintes, relê esta janela para pegar lançamentos pendentes que viraram definitivos.
+DIAS_RELEITURA = "45"
+
+# Segredos (NUNCA aqui): PLUGGY_CLIENT_ID, PLUGGY_CLIENT_SECRET, PLUGGY_ITEM_IDS, API_TOKEN.
+# Local: arquivo .dev.vars. Produção: npx wrangler secret put NOME.

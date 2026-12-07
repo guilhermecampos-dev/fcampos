@@ -1,0 +1,12 @@
+# Segredos: nunca versionar
+.env
+
+# Dados financeiros baixados da API
+data/
+
+node_modules/
+.DS_Store
+
+# Segredos locais do Wrangler e banco local
+.dev.vars
+.wrangler/
