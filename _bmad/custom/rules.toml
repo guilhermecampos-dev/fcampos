@@ -1,0 +1,16 @@
+# Regra do time: todos os agentes e fluxos do BMAD falam e escrevem em português do Brasil.
+[[rules]]
+id = "idioma-pt-br"
+match = "bmad*"
+
+[rules.agent]
+persistent_facts = [
+  "Converse com o usuário sempre em português do Brasil, em linguagem simples (ele está aprendendo o método).",
+  "Escreva todos os documentos gerados (PRD, histórias, épicos, revisões, retrospectivas, AGENTS.md) em português do Brasil. Nomes de código, arquivos e comandos ficam como estão.",
+]
+
+[rules.workflow]
+persistent_facts = [
+  "Converse com o usuário sempre em português do Brasil, em linguagem simples (ele está aprendendo o método).",
+  "Escreva todos os documentos gerados (PRD, histórias, épicos, revisões, retrospectivas, AGENTS.md) em português do Brasil. Nomes de código, arquivos e comandos ficam como estão.",
+]
