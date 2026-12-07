@@ -1,16 +1,16 @@
-# Regra do time: todos os agentes e fluxos do BMAD falam e escrevem em português do Brasil.
+# Regra do time: os agentes conversam em português; os documentos são escritos em inglês (portfólio).
 [[rules]]
-id = "idioma-pt-br"
+id = "idioma"
 match = "bmad*"
 
 [rules.agent]
 persistent_facts = [
   "Converse com o usuário sempre em português do Brasil, em linguagem simples (ele está aprendendo o método).",
-  "Escreva todos os documentos gerados (PRD, histórias, épicos, revisões, retrospectivas, AGENTS.md) em português do Brasil. Nomes de código, arquivos e comandos ficam como estão.",
+  "Write every generated document (PRD, epics, stories, specs, reviews, test plans, retrospectives, AGENTS.md) in clear, professional English (en-US): they are part of the user's portfolio, including QA. Keep Brazilian domain terms that have no exact equivalent (e.g. Pix, fatura, CPF) and explain them briefly on first use.",
 ]
 
 [rules.workflow]
 persistent_facts = [
   "Converse com o usuário sempre em português do Brasil, em linguagem simples (ele está aprendendo o método).",
-  "Escreva todos os documentos gerados (PRD, histórias, épicos, revisões, retrospectivas, AGENTS.md) em português do Brasil. Nomes de código, arquivos e comandos ficam como estão.",
+  "Write every generated document (PRD, epics, stories, specs, reviews, test plans, retrospectives, AGENTS.md) in clear, professional English (en-US): they are part of the user's portfolio, including QA. Keep Brazilian domain terms that have no exact equivalent (e.g. Pix, fatura, CPF) and explain them briefly on first use.",
 ]
