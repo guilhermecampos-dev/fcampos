@@ -4,7 +4,7 @@ title: "Accounts and balances"
 parent: initiative-fcampos-for-two
 covers: ['E04', 'CAP-1', 'CAP-2', 'CAP-3']
 okrs: ['OKR-2', 'OKR-4']
-invariants: [INV-3, INV-17]
+invariants: [INV-3, INV-8, INV-14, INV-17]
 sources: [_bmad-output/initiative-fcampos-for-two/initiative-fcampos-for-two.md, _bmad-output/initiative-fcampos-for-two/prd-fcampos-for-two/prd-fcampos-for-two.md]
 companions: []
 after: ['epic-installable-app-and-access']
@@ -25,6 +25,7 @@ Either partner checks each account's balance and how much can still be spent thi
 ## Done when
 
 - The "Done when" line of E04 in the PRD Epic map holds.
+- The E01 known-gap tests for INV-8, INV-14 and INV-17 assert the correct behavior and pass.
 
 ## Boundaries
 
@@ -37,4 +38,8 @@ Either partner checks each account's balance and how much can still be spent thi
 
 ## Notes
 
-- Decision: 2026-12-08 — E04 fixes INV-17: a deposit into C6 from the owner's own unconnected account (Inter, BRB) counts as income, and only transfers between two connected accounts are internal (INV-3). It turns E01 story 1's known-failing INV-17 test green. Source: E01 epic Notes, `Source conflict:` line.
+- Decision: 2026-12-08 — E04 fixes INV-17: a deposit into C6 from either partner's account outside FCampos (Inter, BRB) counts as income, and only transfers between two connected accounts are internal (INV-3). It flips E01 story 1's known-gap INV-17 test to assert the correct result. Source: E01 epic Notes, `Source conflict:` line.
+- Decision: 2026-12-08 — E04 also fixes the second INV-17 cause: the `/pagamento recebido/` description match must apply to cards only, not to a Pix into C6.
+- Decision: 2026-12-08 — E04 fixes the two sync gaps E01 pins: partner edits lost when a pending transaction posts under a new id (INV-8), and stored pending rows removed after an empty successful response (INV-14).
+- Open question: how to classify money leaving C6 for Inter or BRB (the mirror of INV-17) — spending, a transfer, or a reduction of income?
+- Open question: the mother's Mercado Pago checking account is connected but hidden (INV-6); transfers between it and C6 would count as internal. Should they count as income or spending instead, and how is that shown without showing the account?

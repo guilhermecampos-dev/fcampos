@@ -69,4 +69,4 @@ title = "End-to-end tests and QA reports"
 description = "Journeys UJ-1 to UJ-4 pass end-to-end in CI on phone and desktop sizes, and both QA reviews are held."
 covers = ["E08", "CAP-9"]
 okrs = ["OKR-7", "OKR-8"]
-after = [{ epic = 3, needs = "the deployed app" }, { epic = 7, needs = "the last journey to test" }]
+after = [{ epic = 3, needs = "the deployed app" }, { epic = 5, needs = "the bills journey" }, { epic = 7, needs = "the last journey to test" }]

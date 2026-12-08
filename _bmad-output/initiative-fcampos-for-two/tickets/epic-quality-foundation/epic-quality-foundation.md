@@ -4,7 +4,7 @@ title: "Quality foundation"
 parent: initiative-fcampos-for-two
 covers: [E01, CAP-8, CAP-2]
 okrs: [OKR-6, OKR-8]
-invariants: [INV-1, INV-2, INV-3, INV-4, INV-7, INV-8, INV-11, INV-14, INV-17]
+invariants: [INV-1, INV-3, INV-4, INV-7, INV-8, INV-11, INV-14, INV-17]
 sources: [_bmad-output/initiative-fcampos-for-two/initiative-fcampos-for-two.md, _bmad-output/initiative-fcampos-for-two/prd-fcampos-for-two/prd-fcampos-for-two.md]
 companions: []
 after: []
@@ -31,17 +31,16 @@ The owner and any reviewer see, on every pull request, which money rules and inv
 
 ## Invariants
 
-Inherited from the parent; E01 proves the ones the current code already implements.
+Inherited from the parent. E01 tests the ones that apply to today's code; INV-17, and the INV-8 and INV-14 edge cases found in review, are pinned as known gaps that E04 fixes (see Notes).
 
 - **INV-1 — Integer cents:** FCampos shall store and compute every amount as integer cents.
-- **INV-2 — One rule set:** Every screen, alert, report and export shall classify transactions with the same classification rules.
 - **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between two connected accounts from spending and from income.
 - **INV-4 — Refunds and yields:** FCampos shall subtract refunds (estorno) from spending and keep yields (rendimentos) out of income.
 - **INV-7 — Read only:** FCampos shall never move money, pay a bill or write anything at a bank or at Pluggy.
-- **INV-8 — Owner's word wins:** IF a partner changed a transaction's category, owner or note, THEN the sync shall keep that change.
+- **INV-8 — Partner's edit wins:** IF a partner changed a transaction's category, assigned person or note, THEN the sync shall keep that change.
 - **INV-11 — No session, no data:** IF a request has no valid session, THEN FCampos shall return no financial data.
 - **INV-14 — Never fake zeros:** IF a bank or Pluggy is unavailable, THEN FCampos shall keep showing the last synced data instead of zeros or an empty screen.
-- **INV-17 — Partner deposits are income:** FCampos shall count money that enters the C6 account from an account outside FCampos (Inter, BRB) as household income.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into C6 from an account outside FCampos (Inter, BRB) as income, whatever the sending CPF.
 
 ## Requirements
 
@@ -63,15 +62,17 @@ Inherited from the parent; E01 proves the ones the current code already implemen
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | Every PR proves the money rules in CI | E01-REQ-01, -02, -03, -04, -05, -06, -07, -12, -13 | INV-1, INV-2, INV-3, INV-4, INV-17 | OKR-6, OKR-8 |
+| **S1** | Every PR proves the money rules in CI | E01-REQ-01, -02, -03, -04, -05, -06, -07, -12, -13 | INV-1, INV-3, INV-4, INV-17 | OKR-6, OKR-8 |
 | **S2** | Sync, Pluggy client and API keep their promises | E01-REQ-08, -09, -10, -11, -13 | INV-7, INV-8, INV-11, INV-14 | OKR-6, OKR-8 |
 
 ## Done when
 
 - A pull request with a failing test shows a red check; a green one shows coverage (E01-REQ-01 to -03).
-- Business-rule coverage is at least 70% and CI enforces it (OKR-6 Passable).
-- INV-1, INV-3, INV-4, INV-7, INV-8, INV-11 and INV-14 each map to a passing test in the test strategy; INV-17 maps to a known-failing test that E04 turns green.
+- Coverage of the business-rule files is at least 70% and CI enforces it (OKR-6 Passable).
+- INV-1, INV-3, INV-4, INV-7, INV-8, INV-11 and INV-14 each map to a passing test in the test strategy; INV-17 maps to a known-gap test that E04 flips.
 - The full suite runs in CI in under 5 minutes.
+- `develop` and `main` require the CI check to pass before merge.
+- Each known-gap test (INV-8, INV-14, INV-17) names E04 in its title and in the test strategy.
 
 ## Boundaries
 
@@ -88,5 +89,8 @@ Inherited from the parent; E01 proves the ones the current code already implemen
 
 - Open question: OQ-4 test stack (runner, coverage, API test harness, mutation tool) — PRD assigns it to Winston at the start of E01; proposed as a hitl decision inside S1.
 - Assumption: INV-11 is proven against today's access rule (localhost only, or `API_TOKEN` when set) until E03 adds sign-in.
-- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. Settled by the Decision below.
-- Decision: 2026-12-08 — E01 adds no behavior: story 1 records INV-17 (and INV-3 for an own, unconnected source account) as a known-failing test that names the gap; E04 fixes the classification and turns that test green.
+- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. A second cause: the `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. Settled by the next Decision.
+- Decision: 2026-12-08 — E01 adds no behavior. A known-gap test asserts today's wrong result and names E04 in its title, so CI stays green and E04's fix turns it red, forcing the update. Story 1 pins INV-17; story 2 pins the INV-8 and INV-14 gaps.
+- Decision: 2026-12-08 — "business-rule files" means `src/classificar.js`, `src/assinaturas.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js`. Story 1's coverage scope is the first two; story 2 adds the other three, and the 70% floor then applies to all five.
+- Decision: 2026-12-08 — INV-2 (One rule set) is not tested in E01: today only `classificar()` classifies, and there is one consumer. E08 proves INV-2 across screens, alerts, reports and exports.
+- Source conflict: INV-8 and INV-14 vs the pending clean-up in `src/sync.js` — a pending transaction that posts under a new id loses its partner edits, and an empty successful response removes stored pending rows. Settled by the first Decision above.

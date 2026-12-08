@@ -57,14 +57,14 @@ Every epic inherits these. Each one becomes at least one automated test.
 - **INV-1 — Integer cents:** FCampos shall store and compute every amount as integer cents.
 - **INV-2 — One rule set:** Every screen, alert, report and export shall classify transactions with the same classification rules.
 - **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between two connected accounts from spending and from income.
-- **INV-17 — Partner deposits are income:** FCampos shall count money that enters the C6 account from an account outside FCampos (Inter, BRB) as household income.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into C6 from an account outside FCampos (Inter, BRB) as income, whatever the sending CPF.
 - **INV-4 — Refunds and yields:** FCampos shall subtract refunds (estorno) from spending and keep yields (rendimentos) out of income.
 - **INV-5 — Report adds up:** The month-end report total shall equal the sum of the transactions the report lists.
 - **INV-6 — Mother's money stays out:** FCampos shall not show the Mercado Pago checking account, or any of its transactions, on any screen, total, alert, report or export. The money there belongs to the owner's mother.
 - **INV-7 — Read only:** FCampos shall never move money, pay a bill or write anything at a bank or at Pluggy.
 
 **Categories**
-- **INV-8 — Owner's word wins:** IF a partner changed a transaction's category, owner or note, THEN the sync shall keep that change.
+- **INV-8 — Partner's edit wins:** IF a partner changed a transaction's category, assigned person or note, THEN the sync shall keep that change.
 - **INV-9 — No silent guess:** IF FCampos cannot classify a transaction with confidence, THEN FCampos shall mark the transaction "to review" instead of choosing a category silently.
 
 **Access**

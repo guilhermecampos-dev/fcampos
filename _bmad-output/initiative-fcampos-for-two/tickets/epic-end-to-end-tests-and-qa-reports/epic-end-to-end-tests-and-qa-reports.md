@@ -7,7 +7,7 @@ okrs: ['OKR-7', 'OKR-8']
 invariants: []
 sources: [_bmad-output/initiative-fcampos-for-two/initiative-fcampos-for-two.md, _bmad-output/initiative-fcampos-for-two/prd-fcampos-for-two/prd-fcampos-for-two.md]
 companions: []
-after: ['epic-installable-app-and-access', 'epic-month-end-review']
+after: ['epic-installable-app-and-access', 'epic-bills-checklist', 'epic-month-end-review']
 refined: false
 risk: medium
 ---
