@@ -11,7 +11,16 @@ sources: [AGENTS.md, README.md, src/, public/]
 # FCampos for Two
 
 ## Table of Contents
-<!-- open -->
+
+- [Problem and users](#problem-and-users)
+- [OKRs](#okrs)
+- [Scope and non-goals](#scope-and-non-goals)
+- [Invariants](#invariants)
+- [Shared nouns and seams](#shared-nouns-and-seams)
+- [Journeys](#journeys)
+- [Capabilities Matrix](#capabilities-matrix)
+- [Epic map](#epic-map)
+- [Deferred decisions and risks](#deferred-decisions-and-risks)
 
 ## Problem and users
 
@@ -19,7 +28,7 @@ Readers: the owner, the AI agents that build each epic, and portfolio reviewers.
 
 **Problem.** FCampos already syncs the owner's bank data through Meu Pluggy (a free personal Open Finance API) and shows spending, subscriptions and installments — but only on the owner's Mac. The couple cannot follow their shared money together on their phones, and the code has no proof of quality that a portfolio reviewer could trust.
 
-**What this is.** The step from a local web prototype to an app installed on both partners' phones as a home-screen icon (no App Store or Play Store release: both charge a fee), backed by a quality foundation, while a responsive web version stays available. The base must not block a commercial product later. [ASSUMPTION: "commercial later" means the architecture leaves room for it; no commercial feature is built now.]
+**What this is.** The step from a local web prototype to an app installed on both partners' phones as a home-screen icon (no App Store or Play Store release: both charge a fee), backed by a quality foundation, while a responsive web version stays available. The base must not block a commercial product later; no commercial feature is built now (see **Commercial path (OQ-10)**).
 
 **Users.**
 - **Guilherme (owner):** holds every account in his CPF (Brazilian individual taxpayer id); connects the banks, tunes categories, and wants a portfolio-grade project.
@@ -95,7 +104,8 @@ Every epic inherits these. Each one becomes at least one automated test.
 **Money and calculations**
 - **INV-1 — Integer cents:** FCampos shall store and compute every amount as integer cents.
 - **INV-2 — One rule set:** Every screen, alert, report and export shall classify transactions with the same classification rules.
-- **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between the owner's own accounts from spending and from income.
+- **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between two connected accounts from spending and from income.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that enters the C6 account from an account outside FCampos (Inter, BRB) as household income.
 - **INV-4 — Refunds and yields:** FCampos shall subtract refunds (estorno) from spending and keep yields (rendimentos) out of income.
 - **INV-5 — Report adds up:** The month-end report total shall equal the sum of the transactions the report lists.
 - **INV-6 — Mother's money stays out:** FCampos shall not show the Mercado Pago checking account, or any of its transactions, on any screen, total, alert, report or export. The money there belongs to the owner's mother.
@@ -149,7 +159,7 @@ erDiagram
 | System | What crosses | Owner of the other side |
 |---|---|---|
 | Meu Pluggy / Pluggy API | Connections, accounts, transactions (read only) | Pluggy |
-| Email service | Alerts, stale-data and expiry warnings, month-end summary | [ASSUMPTION: a free-tier transactional email provider, chosen by the architect] |
+| Email service | Alerts, stale-data and expiry warnings, month-end summary | Free-tier email provider, chosen under **Email service (OQ-3)** |
 | Cloudflare | Hosting, database, scheduled sync, protected access | Cloudflare (owner's account) |
 | GitHub | Code, pull requests, CI runs, test reports | GitHub (owner's account) |
 
@@ -163,7 +173,7 @@ flowchart LR
 
 ## Journeys
 
-Captured from the owner's telling (2026-12-07). Epics are provisional (see Epic map).
+Captured from the owner's telling (2026-12-07).
 
 - **UJ-1 — Morning balance check.** Either partner, before ordering the morning Uber, opens the home-screen icon and sees how much is in the C6 account and how much can still be spent this month. Carried by: installable app (E03), accounts and balances (E04).
 - **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears on a connected account: the Mercado Pago bill when the card records the payment received (the owner will pay it by Pix from the C6 account; today he pays from Inter, outside FCampos), other bills when their payment leaves the C6 account. Carried by: bills checklist (E05).
@@ -200,7 +210,6 @@ flowchart LR
 
 Agreed by the owner on 2026-12-07.
 
-
 ### E01: Quality foundation
 - Owns CAP-8, CAP-2 (tests for the current rules).
 - Delivers a test strategy, unit and API test suites, coverage and CI on GitHub for the code as it is today.
@@ -219,6 +228,9 @@ Agreed by the owner on 2026-12-07.
 - Done when: the wife installs the app on her phone and signs in; a request without a session gets no data.
 - Moves OKR-2. Needs E01.
 
+Saved for this epic:
+- Record who opens the app and when, per member: **Both partners use it (OKR-2)** is read from that log.
+
 ### E04: Accounts and balances
 - Owns CAP-1, CAP-2, CAP-3.
 - Delivers per-account views (C6, Mercado Pago card, XP), spend-left, discreet mode, the hidden Mercado Pago checking account, "to review" marking, sync-age and stale warnings in the app.
@@ -228,7 +240,7 @@ Agreed by the owner on 2026-12-07.
 Saved for this epic:
 - Money flow from the owner (2026-12-07): salary lands at Inter (his) and BRB (hers), outside FCampos; each partner sends money to the C6 account; the C6 account pays the Mercado Pago bill by Pix.
 - A Pix from C6 to Mercado Pago that pays the card bill must count as a bill payment, not as spending — otherwise the month counts the card purchases twice. Match it with the card's payment-received entry.
-- Transfers from Inter or BRB into the C6 account count as household income, even when Pluggy tags them "same person transfer" (owner's decision, 2026-12-07).
+- Partner deposits from Inter or BRB count as income (**Partner deposits are income (INV-17)**), even when Pluggy tags them "same person transfer".
 
 ### E05: Bills checklist
 - Owns CAP-5.
@@ -260,7 +272,6 @@ Saved for this epic:
 **First epic: E01 — Quality foundation.** Every other epic changes code that has only 10 tests today; E01 is the safety net, and it is the core of the QA portfolio.
 
 ## Deferred decisions and risks
-<!-- open -->
 
 | ID | Decision or question | Settled by | Needed by |
 |---|---|---|---|
