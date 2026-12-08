@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Every PR proves the money rules in CI"
+description = "GitHub Actions runs the suite with coverage on every pull request and fails on a red test, low coverage or a leaked secret; the money-rule invariants each have tests. The owner picks the test stack first."
+verify = "Open a PR with a deliberately failing money-rule test: the check is red; revert it: the check is green and shows business-rule coverage of at least 70%."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-12", "E01-REQ-13"]
+okrs = ["OKR-6", "OKR-8"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-17"]
+context = ["src/classificar.js", "src/assinaturas.js", "test/classificar.test.js", "package.json"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Sync, Pluggy client and API keep their promises"
+description = "Tests with a mocked Pluggy and a local database prove the client is read-only, edits survive sync, a failed sync keeps data, and the API gives no data without access."
+verify = "In CI, the new tests pass; breaking any one of the four rules in code turns its test red."
+covers = ["E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-13"]
+okrs = ["OKR-6", "OKR-8"]
+invariants = ["INV-7", "INV-8", "INV-11", "INV-14"]
+context = ["src/pluggy.js", "src/sync.js", "src/index.js", "migrations/0001_inicial.sql"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
