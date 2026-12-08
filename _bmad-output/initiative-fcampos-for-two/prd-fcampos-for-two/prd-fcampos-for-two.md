@@ -30,29 +30,39 @@ Readers: the owner, the AI agents that build each epic, and portfolio reviewers.
 <!-- open -->
 
 ## Scope and non-goals
-<!-- open -->
 
-Candidates from the owner's brain dump (2026-12-07), not yet sorted into now / later / never:
+Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its own PRD.
 
-- Summary (Resumo) and an income-vs-spending dashboard.
-- Separate views per account: Mercado Pago credit card; Mercado Pago checking account; C6 account (the owner's real cash flow). The owner's real spending comes from the Mercado Pago credit card and the C6 account only.
-- Mercado Pago checking account excluded from all overall totals: the money moved there belongs to the owner's mother.
-- Bills-to-pay checklist.
-- Alerts on incoming or outgoing transactions by WhatsApp or email.
-- Dashboard with charts and tables exportable for macOS and Windows.
+**In now (Release 1 — "Use it every day").**
+- Quality foundation, then the codebase translated to English with no behavior change.
+- Installable home-screen app for both partners, plus the responsive web version, behind protected access.
+- Separate views per account: Mercado Pago credit card, Mercado Pago checking account, C6 account, XP account.
+- Mercado Pago checking account excluded from every overall total (the money belongs to the owner's mother); its own view serves as the report the owner shows her.
+- C6 household account: everything buildable before the account exists; finished once the owner opens and connects it.
+- "How much can I still spend this month" and a one-tap discreet mode.
+- Bills-to-pay checklist: fixed bills registered once, the Mercado Pago bill added by itself, each bill checked off by itself when its payment appears in the C6 account.
+- Email alert to both partners for every transaction.
+- Month-end review: what was spent by category, monthly limit per category with a warning at 80%, PDF export, month-end summary email on day 1.
+- End-to-end tests and quality reports for the portfolio.
+
+**Later (Release 2 — "Insights and savings").** Comes in once Release 1 has been in daily use for at least one month, so suggestions run on real history.
 - AI suggestions on better use of the money.
-- Savings plan toward goals.
-- Exports as PDF (enough for Excel and Numbers users on macOS and Windows).
-- "How much can I still spend this month": C6 balance projected to month end, minus known installments and subscriptions.
-- Mercado Pago bill tracking: open bill, closing date, due date (feeds the bills-to-pay checklist).
-- Monthly limit per category, with a warning at 80%.
 - Couple settlement: how much each partner moved into the C6 account and how much each spent.
-- Categorization rules learned from the owner's corrections.
-- Automatic month-end summary by email on day 1.
-- Unusual-spending detection: duplicate charges, amounts far above normal, possible fraud.
-- Discreet mode: hide all amounts with one tap.
-- Accountability report for the owner's mother: what came in and went out of the Mercado Pago checking account.
-- Income-tax helper: yearly list of deductible expenses (health, education) for the IRPF (Brazilian personal income-tax return).
+- Unusual-spending detection (duplicates, outliers, possible fraud).
+- Savings goals tracked from the XP account balance — also waits for the XP account to exist.
+- WhatsApp alerts — comes in when its cost is known and accepted.
+- Income-tax helper for the IRPF; categorization rules learned from the owner's corrections.
+
+**Never (unless the owner decides otherwise).**
+- FCampos never moves money or pays bills; it only reads.
+- No App Store or Play Store release (both charge a fee).
+- No features for other households; "commercial later" is a door left open, not work.
+
+**What the existing app keeps.**
+
+| Stays as it is | Changes | Added | Must not change |
+|---|---|---|---|
+| Meu Pluggy sync twice a day; Resumo, Lançamentos, Assinaturas, Parcelas, Ajustes screens | Code identifiers and comments move to English; Casa/Pessoal views become per-account views | Installable app, protected access, bills checklist, alerts, month-end review, PDF, XP and C6 connections | Classification rules (bill payments and own transfers are not spending; refunds reduce spending; yields stay out of income); sync never overwrites user-owned fields; local development on the owner's Mac keeps working |
 
 ## Invariants
 <!-- open -->
