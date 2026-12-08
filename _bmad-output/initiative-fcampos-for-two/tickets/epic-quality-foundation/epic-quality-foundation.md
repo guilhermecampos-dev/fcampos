@@ -8,7 +8,7 @@ invariants: [INV-1, INV-2, INV-3, INV-4, INV-7, INV-8, INV-11, INV-14, INV-17]
 sources: [_bmad-output/initiative-fcampos-for-two/initiative-fcampos-for-two.md, _bmad-output/initiative-fcampos-for-two/prd-fcampos-for-two/prd-fcampos-for-two.md]
 companions: []
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -51,7 +51,7 @@ Inherited from the parent; E01 proves the ones the current code already implemen
 - **E01-REQ-04 (OKR-6) — Coverage floor:** IF business-rule line coverage falls below 70%, THEN CI shall fail the check.
 - **E01-REQ-05 — Synthetic data only:** The test suite shall use synthetic fixtures only.
 - **E01-REQ-06 — No secrets or real data:** IF a pull request adds a secret, `.env`, `.dev.vars`, `data/` or `.wrangler/` file, THEN CI shall fail the check.
-- **E01-REQ-07 — Money rules proven:** The test suite shall verify INV-1, INV-3, INV-4 and INV-17 against the classification rules.
+- **E01-REQ-07 — Money rules proven:** The test suite shall verify INV-1, INV-3 and INV-4 against the classification rules and record INV-17 as a known gap.
 - **E01-REQ-08 — Read-only client:** The test suite shall verify that the Pluggy client sends only `POST /auth` and GET requests (INV-7).
 - **E01-REQ-09 — Edits survive sync:** The test suite shall verify that a sync keeps partner-edited fields (INV-8).
 - **E01-REQ-10 — Failed sync keeps data:** The test suite shall verify that a failed Pluggy call leaves stored transactions unchanged (INV-14).
@@ -70,7 +70,7 @@ Inherited from the parent; E01 proves the ones the current code already implemen
 
 - A pull request with a failing test shows a red check; a green one shows coverage (E01-REQ-01 to -03).
 - Business-rule coverage is at least 70% and CI enforces it (OKR-6 Passable).
-- INV-1, INV-3, INV-4, INV-7, INV-8, INV-11, INV-14 and INV-17 each map to a passing test in the test strategy.
+- INV-1, INV-3, INV-4, INV-7, INV-8, INV-11 and INV-14 each map to a passing test in the test strategy; INV-17 maps to a known-failing test that E04 turns green.
 - The full suite runs in CI in under 5 minutes.
 
 ## Boundaries
@@ -88,4 +88,5 @@ Inherited from the parent; E01 proves the ones the current code already implemen
 
 - Open question: OQ-4 test stack (runner, coverage, API test harness, mutation tool) — PRD assigns it to Winston at the start of E01; proposed as a hitl decision inside S1.
 - Assumption: INV-11 is proven against today's access rule (localhost only, or `API_TOKEN` when set) until E03 adds sign-in.
-- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. E01-REQ-07's INV-17 line cannot pass without a behavior change; awaiting a `Decision:`.
+- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. Settled by the Decision below.
+- Decision: 2026-12-08 — E01 adds no behavior: story 1 records INV-17 (and INV-3 for an own, unconnected source account) as a known-failing test that names the gap; E04 fixes the classification and turns that test green.

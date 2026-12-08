@@ -8,7 +8,7 @@ okrs: [OKR-6, OKR-8]
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-17]
 context: [src/classificar.js, src/assinaturas.js, test/classificar.test.js, package.json]
 after: []
-refined: false
+refined: true
 hitl: true
 risk: medium
 ---
@@ -33,7 +33,8 @@ GitHub Actions runs the test suite with coverage on every pull request and fails
 - **E01-REQ-07 — Own transfers (INV-3):** The test suite shall verify that a transfer between two connected accounts counts as neither spending nor income.
 - **E01-REQ-07 — Refunds (INV-4):** The test suite shall verify that a refund (estorno) reduces spending.
 - **E01-REQ-07 — Yields (INV-4):** The test suite shall verify that yields (rendimentos) stay out of income.
-- **E01-REQ-07 — Partner deposits (INV-17):** The test suite shall verify that a deposit into C6 from Inter or BRB counts as income.
+- **E01-REQ-07 — Partner deposits (INV-17):** The test suite shall mark the INV-17 case as a known failure that names the gap and E04.
+- **E01-REQ-07 — Gap stays visible:** WHEN the suite runs, the test report shall list the INV-17 case as pending, not as passed.
 - **E01-REQ-12 (OKR-6) — Suite under 5 minutes:** IF the CI test job runs longer than 5 minutes, THEN the CI workflow shall stop it and report a failed check.
 - **E01-REQ-13 (OKR-8) — Strategy and traceability:** The repository shall hold a test strategy that maps INV-1, INV-3, INV-4 and INV-17 to the tests that prove them.
 
@@ -51,9 +52,10 @@ GitHub Actions runs the test suite with coverage on every pull request and fails
 | E01-REQ-03 | PR with all tests passing | Check is green and shows the coverage percentage | Open a test PR |
 | E01-REQ-04 | Coverage threshold set above the current value | Check is red | Temporary change in a test PR |
 | E01-REQ-06 | PR that adds an empty `.env` or a fake key | Check is red | Open a test PR, then close it |
-| E01-REQ-07 | Synthetic transactions for each money rule | Each rule's test passes | Automated tests |
+| E01-REQ-07 | Synthetic transactions for each money rule | INV-1, INV-3, INV-4 tests pass | Automated tests |
+| E01-REQ-07 (INV-17) | Same-person deposit from Inter into C6 | Test reported as pending (known failure), naming E04 | Test report |
 | E01-REQ-12 | CI run timing | Test job finishes under 5 minutes | CI run log |
-| E01-REQ-13 | Test strategy document | Rows for INV-1, INV-3, INV-4, INV-17 name passing tests | Review in the PR |
+| E01-REQ-13 | Test strategy document | Rows for INV-1, INV-3, INV-4 name passing tests; INV-17 names its known-failing test | Review in the PR |
 
 Verify: Open a PR with a deliberately failing money-rule test: the check is red; revert it: the check is green and shows business-rule coverage of at least 70%.
 
@@ -65,4 +67,4 @@ Verify: Open a PR with a deliberately failing money-rule test: the check is red;
 ## Notes
 
 - Open question: OQ-4 test stack (runner, coverage tool, secret scanner, local database for story 2) — the builder proposes; the owner approves before CI work starts.
-- Unknown: whether today's classification meets INV-17 — see the `Source conflict:` line in the epic Notes; this story stays `refined: false` until a `Decision:` settles it.
+- Decision: 2026-12-08 — today's classification treats a same-person transfer from Inter or BRB as internal, breaking INV-17; this story only documents the gap as a known-failing test. E04 fixes it (see the epic Notes).
