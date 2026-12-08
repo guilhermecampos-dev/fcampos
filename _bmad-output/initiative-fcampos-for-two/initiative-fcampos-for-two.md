@@ -100,3 +100,4 @@ Every epic inherits these. Each one becomes at least one automated test.
 
 - Open question: OQ-1 to OQ-10 stay as listed in the PRD's Deferred decisions and risks, each with its owner.
 - Decision: 2026-12-08 — epic split adopted verbatim from the PRD Epic map (E01–E08), approved by the owner on 2026-12-07.
+- Decision: 2026-12-08 — INV-8 and INV-17 wording clarified after the PR #2 review, in step with PRD 1.5.1.

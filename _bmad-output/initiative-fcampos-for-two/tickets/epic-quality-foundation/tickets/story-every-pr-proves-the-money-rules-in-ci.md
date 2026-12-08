@@ -27,9 +27,9 @@ GitHub Actions runs the test suite with coverage on every pull request to `devel
 - **E01-REQ-03 (OKR-6) — Coverage reported:** WHEN the suite finishes in CI, the CI workflow shall publish the line coverage of the business-rule files on the pull request.
 - **E01-REQ-04 (OKR-6) — Coverage floor:** IF line coverage of the business-rule files in the coverage scope is below 70%, THEN the CI workflow shall report a failed check.
 - **E01-REQ-05a — Synthetic fixtures:** The test suite shall read only synthetic fixtures stored in the repository.
-- **E01-REQ-05b — No private reads:** IF a test file references `.env`, `.dev.vars`, `data/` or `.wrangler/`, THEN the CI workflow shall report a failed check.
-- **E01-REQ-06a — No private files:** IF a pull request adds `.env`, `.dev.vars`, or a file under `data/` or `.wrangler/`, THEN the CI workflow shall report a failed check.
-- **E01-REQ-06b — No secrets:** IF the secret scanner finds a credential in a pull request's changes, THEN the CI workflow shall report a failed check.
+- **E01-REQ-05b — No private reads:** IF a test uses a path equal to `.env` or `.dev.vars`, or starting with `data/` or `.wrangler/`, THEN CI shall fail the check.
+- **E01-REQ-06a — No private files:** IF a pull request adds a path equal to `.env` or `.dev.vars`, or starting with `data/` or `.wrangler/`, THEN CI shall fail the check.
+- **E01-REQ-06b — No secrets:** IF the secret scanner, run in the same mode as its test, finds a credential in the pull request, THEN CI shall fail the check.
 - **E01-REQ-07a — Integer cents (INV-1):** The test suite shall verify that classification converts Pluggy decimal amounts to integer cents without rounding error.
 - **E01-REQ-07b — Bill payments (INV-3):** The test suite shall verify that a bill payment (fatura) counts as neither spending nor income on a checking account and on a card.
 - **E01-REQ-07c — Own transfers (INV-3):** The test suite shall verify that a transfer between two connected accounts counts as neither spending nor income.
@@ -55,9 +55,9 @@ GitHub Actions runs the test suite with coverage on every pull request to `devel
 | E01-REQ-02b | Branch settings of `develop` and `main` | CI check listed as required | GitHub branch settings |
 | E01-REQ-03 | PR with all tests passing | Check is green and shows the coverage percentage | PR check summary |
 | E01-REQ-04 | Coverage threshold set above the current value | Check is red | Temporary change in a test PR |
-| E01-REQ-05b | Synthetic test file list with a reference to `data/` | Guard step fails | Automated test of the guard script |
-| E01-REQ-06a | Synthetic list of changed paths with `.env` and `data/x.json` | Guard step fails; nothing is committed | Automated test of the guard script |
-| E01-REQ-06b | Temporary file holding the scanner's documented sample key, created at test time and never committed | Scanner reports a finding | Automated test |
+| E01-REQ-05b | Synthetic test sources: one opens `data/x.json`; others mention `.env.example` and `test/fixtures/data/y.json` | Guard flags only the first | Automated test of the guard script |
+| E01-REQ-06a | Synthetic list of changed paths: `.env`, `data/x.json`, `.env.example`, `test/fixtures/data/y.json` | Guard flags only `.env` and `data/x.json`; nothing is committed | Automated test of the guard script |
+| E01-REQ-06b | Temporary file holding the scanner's documented sample key, created at test time and never committed | The exact command CI runs reports a finding | Automated test |
 | E01-REQ-07a to -07f | Synthetic transactions for each money rule | Each rule's test passes | Automated tests |
 | E01-REQ-07g | Same-person deposit from the owner's Inter into C6 | Test passes while asserting today's value (`transferencia_interna`); its name says "known gap INV-17, fixed by E04" | Automated test |
 | E01-REQ-12 | CI run timing | Test job finishes under 5 minutes | CI run log |
@@ -72,7 +72,8 @@ Verify: Open a throwaway PR with a deliberately failing money-rule test: the che
 
 ## Notes
 
-- Open question: OQ-4 test stack (runner, coverage tool such as c8 or Node's built-in coverage, secret scanner, local database for story 2) — the builder proposes; the owner approves before CI work starts. Node's built-in coverage thresholds need Node 22.8 or later, while `engines` allows 20.12.
+- Open question: OQ-4 test stack (runner, coverage tool such as c8 or Node's built-in coverage, secret scanner, local database for story 2) — the builder proposes; the owner approves before CI work starts. Node's built-in coverage thresholds need Node 22.8 or later, while `engines` allows 20.12. The decision also names the scanner mode (for example a directory scan of the checked-out tree), and CI and the E01-REQ-06b test run that exact command.
 - Decision: 2026-12-08 — today's classification breaks INV-17 for a same-person deposit; this story pins today's value in a known-gap test, so E04's fix turns it red and forces the update (see the epic Notes).
 - Decision: 2026-12-08 — the owner applies the branch-protection setting (E01-REQ-02b) or approves the builder applying it.
 - Assumption: E01-REQ-07f passes on today's code; if it fails, the builder pins it as a second known gap for E04 instead of changing behavior.
+- Decision: 2026-12-08 — the private-path guard matches whole paths, not substrings: `.env.example` and paths such as `test/fixtures/data/` stay allowed, and the guard's own fixture file is exempt by name.

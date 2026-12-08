@@ -1,10 +1,10 @@
 ---
 title: "FCampos for Two"
 template: prd
-version: 1.5.0
+version: 1.5.1
 status: final
 created: "2026-12-07"
-updated: "2026-12-07"
+updated: "2026-12-08"
 sources: [AGENTS.md, README.md, src/, public/]
 ---
 
@@ -295,3 +295,7 @@ Saved for this epic:
 | Partners expect instant alerts, but data arrives up to 24 h late | Every screen shows the data's age (INV-12); alerts state when the transaction happened |
 | The public repository leaks real financial data or secrets | Synthetic test data only; secret scanning in CI from E01; agent read-guard on `.env` and `data/` |
 | The Pluggy client secret expires every 180 days and stops the sync | Expiry warning 15 days before (INV-16) |
+
+## Changelog
+
+- 1.5.1 (2026-12-08): INV-8 and INV-17 wording clarified after the PR #2 ticket review — INV-8 is "Partner's edit wins" (category, assigned person or note); INV-17 covers either partner's outside account, whatever the sending CPF.

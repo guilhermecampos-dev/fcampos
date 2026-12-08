@@ -26,9 +26,10 @@ Tests with a mocked Pluggy and a local database prove that the Pluggy client onl
 - **E01-REQ-09a — Transaction edits survive:** The test suite shall verify that syncing a changed transaction keeps partner-set `pessoa`, `categoria_manual` and `observacao`.
 - **E01-REQ-09b — Account edits survive:** The test suite shall verify that a sync of a changed account keeps its partner-set `apelido` and `visao` values.
 - **E01-REQ-09c — Pending-to-posted gap pinned (INV-8):** The test suite shall assert that a pending transaction posted under a new id loses its edits, named "known gap INV-8, fixed by E04".
-- **E01-REQ-10a — Error on transactions:** IF the transactions call fails, THEN the test suite shall verify that no stored account or transaction is deleted or zeroed.
+- **E01-REQ-10a — Error on transactions:** IF the transactions call fails, THEN the test suite shall verify that no stored transaction is deleted or changed.
 - **E01-REQ-10b — Error on a later page:** IF page 2 fails after page 1 succeeded, THEN the test suite shall verify that no stored account or transaction is deleted or zeroed.
-- **E01-REQ-10c — Error on auth or accounts:** IF the mocked Pluggy fails on `/auth` or on the accounts call, THEN the test suite shall verify that stored data stays unchanged.
+- **E01-REQ-10c — Error on auth or accounts:** IF the mocked Pluggy fails on `/auth` or on the accounts call, THEN the test suite shall verify that no stored account or transaction changes.
+- **E01-REQ-10e — Failure is visible:** WHEN a sync fails, the test suite shall verify that the sync is recorded with `ok = 0` and the error.
 - **E01-REQ-10d — Empty-success gap pinned (INV-14):** The test suite shall assert today's removal of stored pending rows after an empty successful response, named "known gap INV-14, fixed by E04".
 - **E01-REQ-11a — Token required:** IF `API_TOKEN` is set and an `/api` request lacks the matching token, THEN the test suite shall verify a 401 without financial data.
 - **E01-REQ-11b — Localhost only:** IF `API_TOKEN` is unset and an `/api` request comes from a non-localhost host, THEN the test suite shall verify a 401 without financial data.
@@ -49,9 +50,10 @@ Tests with a mocked Pluggy and a local database prove that the Pluggy client onl
 | E01-REQ-08a (negative) | Client temporarily changed to send `POST` to a path other than `/auth` | The read-only test fails | Manual mutation, then revert |
 | E01-REQ-09a, -09b | Partner sets `pessoa`, `categoria_manual`, `observacao`, `apelido`, `visao`; Pluggy then changes the same transaction and account | The five values are unchanged after sync | Automated test on a local database |
 | E01-REQ-09c | Pending transaction with partner edits; next sync returns it as posted under a new id | Test passes while asserting today's loss; name says "known gap INV-8, fixed by E04" | Automated test on a local database |
-| E01-REQ-10a | HTTP 500 on the transactions call | Stored accounts and transactions keep their rows and amounts | Automated test on a local database |
+| E01-REQ-10a | HTTP 500 on the transactions call | Transactions keep their rows and amounts; accounts are not deleted or zeroed (the account write before the call is expected) | Automated test on a local database |
 | E01-REQ-10b | Page 1 succeeds, page 2 returns HTTP 500 | No stored row deleted or zeroed | Automated test on a local database |
-| E01-REQ-10c | HTTP 500 on `/auth`; separately on the accounts call | Stored data unchanged | Automated test on a local database |
+| E01-REQ-10c | HTTP 500 on `/auth`; separately on the accounts call | No stored account or transaction changes | Automated test on a local database |
+| E01-REQ-10e | Each failure case above | A sync record with `ok = 0` and the error text | Automated test on a local database |
 | E01-REQ-10d | HTTP 200 with empty results while pending rows are stored | Test passes while asserting today's removal; name says "known gap INV-14, fixed by E04" | Automated test on a local database |
 | E01-REQ-11a | `API_TOKEN` set; request with no or a wrong bearer token | 401; body has no account or transaction data | Automated test |
 | E01-REQ-11b | `API_TOKEN` unset; request host is not localhost | 401; body has no account or transaction data | Automated test |
