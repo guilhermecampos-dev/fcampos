@@ -61,7 +61,26 @@ Candidates from the owner's brain dump (2026-12-07), not yet sorted into now / l
 <!-- open -->
 
 ## Journeys
-<!-- open -->
+
+Captured from the owner's telling (2026-12-07). Epics are provisional (see Epic map).
+
+- **UJ-1 — Morning balance check.** Either partner, before ordering the morning Uber, opens the home-screen icon and sees how much is in the C6 account and how much can still be spent this month. Carried by: installable app (E03), accounts and balances (E04).
+- **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears in the C6 account. Carried by: bills checklist (E05).
+- **UJ-3 — Transaction alert.** Both partners get an alert for every transaction in or out; the alert opens the app on that transaction so they can check it. Carried by: alerts (E06), accounts and balances (E04).
+- **UJ-4 — Month-end review.** Together they see what was spent and where they can save. Carried by: month review and savings (E07).
+- **UJ-5 — Saving toward a goal.** Today a receipt plus a spreadsheet row. The couple sets a goal and keeps its money in a separate account (for example at XP, a Brazilian brokerage) connected through Meu Pluggy; the app follows progress from that account's balance. Carried by: goals (E08), accounts and balances (E04).
+- **UJ-6 — Mother asks.** When his mother asks, the owner shows what moved in the Mercado Pago checking account. Carried by: accounts and balances (E04).
+
+```mermaid
+flowchart LR
+  P[Meu Pluggy sync<br/>every 24 h] --> A[New transaction]
+  A --> AL[Alert to both partners<br/>UJ-3]
+  AL --> T[App opens on the transaction]
+  A --> B[Balance and spend-left<br/>UJ-1]
+  A --> BL[Bill matched to checklist<br/>UJ-2]
+  A --> M[Month-end review<br/>UJ-4]
+  M --> G[Goal progress<br/>UJ-5]
+```
 
 ## Capabilities Matrix
 <!-- open -->
