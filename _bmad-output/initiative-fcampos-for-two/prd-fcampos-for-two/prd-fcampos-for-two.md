@@ -45,8 +45,8 @@ What must be proven: at least the basics of the whole proposal. Judged by the ow
 | ID | Measure | Today | Passable | Good | Excellent | How and when measured | Epics |
 |---|---|---|---|---|---|---|---|
 | **OKR-6 — Rules covered** | Line coverage of business-rule code in `src/` | not measured (10 tests) | 70% | 85% | 95% plus a mutation-testing score | CI coverage report on every PR | E01, E02 |
-| **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4 with a passing end-to-end test in CI | 0 of 4 | 3 of 4 | 4 of 4 | 4 of 4 on phone and desktop sizes | CI run on every PR | E09 |
-| **OKR-8 — QA sign-off** | Findings from two independent reviews at release: a human senior QA chosen by the owner, and the BMad review agents (`bmad-code-review`, `bmad-review`) | none held | No blocker in either | No blocker or major in either | Both recommend it as a portfolio reference | One session of each before release | E01, E09 |
+| **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4 with a passing end-to-end test in CI | 0 of 4 | 3 of 4 | 4 of 4 | 4 of 4 on phone and desktop sizes | CI run on every PR | E08 |
+| **OKR-8 — QA sign-off** | Findings from two independent reviews at release: a human senior QA chosen by the owner, and the BMad review agents (`bmad-code-review`, `bmad-review`) | none held | No blocker in either | No blocker or major in either | Both recommend it as a portfolio reference | One session of each before release | E01, E08 |
 
 **Counter-metrics.**
 - Alert opt-outs or muted alerts per month — keeps **Alerts arrive (OKR-5)** honest: alerts that arrive but annoy are a failure.
@@ -64,7 +64,7 @@ Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its o
 - Mercado Pago checking account hidden everywhere (the money belongs to the owner's mother); no view and no report for it.
 - C6 household account: everything buildable before the account exists; finished once the owner opens and connects it.
 - "How much can I still spend this month" and a one-tap discreet mode.
-- Bills-to-pay checklist: fixed bills registered once, the Mercado Pago bill added by itself, each bill checked off by itself when its payment appears in the C6 account.
+- Bills-to-pay checklist: fixed bills registered once, the Mercado Pago bill added by itself, each bill checked off by itself when its payment appears on a connected account (the Mercado Pago bill through the card's payment-received entry).
 - Email alert to both partners for every transaction.
 - Month-end review: what was spent by category, monthly limit per category with a warning at 80%, PDF export, month-end summary email on day 1.
 - End-to-end tests and quality reports for the portfolio.
@@ -117,17 +117,59 @@ Every epic inherits these. Each one becomes at least one automated test.
 - **INV-16 — Expiry warning:** IF the Pluggy client secret or a bank consent expires within 15 days, THEN FCampos shall warn the owner in the app and by email.
 
 ## Shared nouns and seams
-<!-- open -->
+
+| Noun | What it is | Major states | Record held by |
+|---|---|---|---|
+| **Household** | The couple: the unit that owns all data and access | active | FCampos (D1) |
+| **Member** | A partner who signs in (owner or wife) | invited → active | FCampos, with the sign-in provider |
+| **Connection** | A bank linked through Meu Pluggy (one Pluggy item) | active → expiring → expired or error | Pluggy; FCampos keeps a copy |
+| **Account** | A bank account or card inside a connection (C6, Mercado Pago card, XP; Mercado Pago checking is hidden) | visible / hidden | Pluggy; FCampos keeps a copy plus the owner's settings |
+| **Transaction** | One money movement on an account | pending → posted (a pending one can disappear); classified or to review | Pluggy; FCampos keeps a copy plus the partners' edits |
+| **Category** | The label of a transaction ("Delivery", "Transport"…) | — | FCampos |
+| **Bill** | A payment due this month (fixed bill or the Mercado Pago bill) | open → paid (automatic or manual) → overdue | FCampos |
+| **Alert** | A message to both partners about a transaction or a problem | queued → sent or failed (retried) | FCampos |
+| **Category limit** | Monthly spending cap for one category | under → warning (80%) → over | FCampos |
+| **Month-end report** | Spending of one month by category, as screen, PDF and email | draft (month open) → closed | FCampos (generated) |
+| **Sync run** | One pass that pulls data from Pluggy | running → success or failed | FCampos |
+
+```mermaid
+erDiagram
+  HOUSEHOLD ||--|{ MEMBER : has
+  HOUSEHOLD ||--|{ CONNECTION : owns
+  CONNECTION ||--|{ ACCOUNT : contains
+  ACCOUNT ||--o{ TRANSACTION : records
+  CATEGORY ||--o{ TRANSACTION : labels
+  CATEGORY ||--o| CATEGORY_LIMIT : caps
+  BILL }o--o| TRANSACTION : "paid by"
+  TRANSACTION ||--o{ ALERT : triggers
+```
+
+**Seams.**
+
+| System | What crosses | Owner of the other side |
+|---|---|---|
+| Meu Pluggy / Pluggy API | Connections, accounts, transactions (read only) | Pluggy |
+| Email service | Alerts, stale-data and expiry warnings, month-end summary | [ASSUMPTION: a free-tier transactional email provider, chosen by the architect] |
+| Cloudflare | Hosting, database, scheduled sync, protected access | Cloudflare (owner's account) |
+| GitHub | Code, pull requests, CI runs, test reports | GitHub (owner's account) |
+
+```mermaid
+flowchart LR
+  PL[Pluggy API] -- transactions, read only --> FC[FCampos on Cloudflare]
+  FC -- alerts and reports --> EM[Email service] --> PH[Both partners]
+  PH -- sign in, check bills, edit categories --> FC
+  GH[GitHub CI] -- tests every PR --> FC
+```
 
 ## Journeys
 
 Captured from the owner's telling (2026-12-07). Epics are provisional (see Epic map).
 
 - **UJ-1 — Morning balance check.** Either partner, before ordering the morning Uber, opens the home-screen icon and sees how much is in the C6 account and how much can still be spent this month. Carried by: installable app (E03), accounts and balances (E04).
-- **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears in the C6 account. Carried by: bills checklist (E05).
+- **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears on a connected account: the Mercado Pago bill when the card records the payment received (the owner pays it by Pix from his personal account, outside FCampos), other bills when their payment leaves the C6 account. Carried by: bills checklist (E05).
 - **UJ-3 — Transaction alert.** Both partners get an alert for every transaction in or out; the alert opens the app on that transaction so they can check it. Carried by: alerts (E06), accounts and balances (E04).
-- **UJ-4 — Month-end review.** Together they see what was spent and where they can save. Carried by: month review and savings (E07).
-- **UJ-5 — Saving toward a goal.** Today a receipt plus a spreadsheet row. The couple sets a goal and keeps its money in a separate account (for example at XP, a Brazilian brokerage) connected through Meu Pluggy; the app follows progress from that account's balance. Carried by: goals (E08), accounts and balances (E04).
+- **UJ-4 — Month-end review.** Together they see what was spent and where they can save. Carried by: month-end review (E07).
+- **UJ-5 — Saving toward a goal.** Today a receipt plus a spreadsheet row. The couple sets a goal and keeps its money in a separate account (for example at XP, a Brazilian brokerage) connected through Meu Pluggy; the app follows progress from that account's balance. Release 2 (goals are out of this PRD).
 
 ```mermaid
 flowchart LR
@@ -143,8 +185,70 @@ flowchart LR
 ## Capabilities Matrix
 <!-- open -->
 
+| ID | Capability | Owning Epics | OKRs Moved |
+|---|---|---|---|
+| **CAP-1** | **Bank sync and connection health** — pull C6, Mercado Pago card and XP data; warn on stale data and expiring access | E04, E06 | OKR-4, OKR-5 |
+| **CAP-2** | **Classification** — one rule set for spending, income, bills, refunds, yields; "to review" when unsure | E01, E02, E04 | OKR-4, OKR-6 |
+| **CAP-3** | **Accounts and balances** — per-account views, spend-left, discreet mode, Mercado Pago checking hidden | E04 | OKR-2, OKR-4 |
+| **CAP-4** | **Household access** — installable home-screen app and responsive web for signed-in members only | E03 | OKR-2 |
+| **CAP-5** | **Bills checklist** — fixed and Mercado Pago bills, checked off automatically | E05 | OKR-1, OKR-3 |
+| **CAP-6** | **Alerts** — every transaction and every problem, by email, to both partners | E06 | OKR-5 |
+| **CAP-7** | **Month-end review** — spending by category, category limits, PDF, day-1 summary email | E07 | OKR-1, OKR-4 |
+| **CAP-8** | **Automated quality** — unit and API tests, coverage, CI on every PR | E01, E02 | OKR-6, OKR-8 |
+| **CAP-9** | **Journey proof and QA reports** — end-to-end tests of UJ-1 to UJ-4, published quality reports | E08 | OKR-7, OKR-8 |
+
 ## Epic map
 <!-- open -->
+
+### E01: Quality foundation
+- Owns CAP-8, CAP-2 (tests for the current rules).
+- Delivers a test strategy, unit and API test suites, coverage and CI on GitHub for the code as it is today.
+- Done when: every PR runs the suite in CI and coverage of business rules reaches the Passable band.
+- Moves OKR-6, OKR-8. Needs nothing.
+
+### E02: English codebase
+- Owns CAP-8, CAP-2 (same rules, English names).
+- Delivers identifiers and comments in English with no behavior change.
+- Done when: the E01 suite passes unchanged in meaning after the rename.
+- Moves OKR-6, OKR-8. Needs E01.
+
+### E03: Installable app and protected access
+- Owns CAP-4.
+- Delivers FCampos online, installable as a home-screen icon on both phones, open only to the two signed-in members.
+- Done when: the wife installs the app on her phone and signs in; a request without a session gets no data.
+- Moves OKR-2. Needs E01.
+
+### E04: Accounts and balances
+- Owns CAP-1, CAP-2, CAP-3.
+- Delivers per-account views (C6, Mercado Pago card, XP), spend-left, discreet mode, the hidden Mercado Pago checking account, "to review" marking, sync-age and stale warnings in the app.
+- Done when: the morning balance check (UJ-1) works on a phone.
+- Moves OKR-2, OKR-4. Needs E03 for phone use; C6 part finishes when the account exists.
+
+### E05: Bills checklist
+- Owns CAP-5.
+- Delivers this month's bills, fixed ones registered once and the Mercado Pago bill added by itself, checked off automatically.
+- Done when: a month of bills is handled with no spreadsheet (UJ-2).
+- Moves OKR-1, OKR-3. Needs E04.
+
+### E06: Alerts
+- Owns CAP-6, CAP-1 (problem warnings by email).
+- Delivers an email to both partners for every transaction, plus stale-data and expiry warnings, with retry.
+- Done when: a new transaction produces an email that opens the app on it (UJ-3).
+- Moves OKR-5. Needs E03, E04.
+
+### E07: Month-end review
+- Owns CAP-7.
+- Delivers spending by category, monthly category limits with the 80% warning, PDF export and the day-1 summary email.
+- Done when: the couple runs one month-end review from the app and the PDF (UJ-4).
+- Moves OKR-1, OKR-4. Needs E04, E06 (email).
+
+### E08: End-to-end tests and QA reports
+- Owns CAP-9.
+- Delivers end-to-end tests of UJ-1 to UJ-4 on phone and desktop sizes, and published quality reports for the portfolio.
+- Done when: all four journeys pass in CI and both QA reviews are held.
+- Moves OKR-7, OKR-8. Needs E03–E07 (grows with them).
+
+**First epic: E01 — Quality foundation.** Every other epic changes code that has only 10 tests today; E01 is the safety net, and it is the core of the QA portfolio.
 
 ## Deferred decisions and risks
 <!-- open -->
