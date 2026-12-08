@@ -2,7 +2,7 @@
 title: "FCampos for Two"
 template: prd
 version: 1.5.0
-status: draft
+status: final
 created: "2026-12-07"
 updated: "2026-12-07"
 sources: [AGENTS.md, README.md, src/, public/]
