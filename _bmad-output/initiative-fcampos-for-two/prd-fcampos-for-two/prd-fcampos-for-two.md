@@ -27,7 +27,31 @@ Readers: the owner, the AI agents that build each epic, and portfolio reviewers.
 - **Non-users:** other households, until a commercial decision is made.
 
 ## OKRs
-<!-- open -->
+
+What must be proven: at least the basics of the whole proposal. Judged by the owner, by his wife as a tester, and by a senior QA reviewer. Bands agreed by the owner on 2026-12-07 as deliberately high standards.
+
+**Objective 1 — The couple runs their money from FCampos, not from spreadsheets.**
+
+| ID | Measure | Today | Passable | Good | Excellent | How and when measured | Epics |
+|---|---|---|---|---|---|---|---|
+| **OKR-1 — Spreadsheet retired** | Consecutive months of bills handled only in FCampos | 0 (Excel) | 1 month | 2 months | 3 months and the spreadsheet deleted | Owner confirms at each month-end review | E05 |
+| **OKR-2 — Both partners use it** | Days per week the wife opens the app | 0 | 2 | 4 | Every day | Per-user access log, read weekly | E03, E04 |
+| **OKR-3 — Bills check themselves** | Share of paid bills the app checked off with no manual fix | n/a | 70% | 90% | 98% | Monthly count of automatic vs manual checks | E05 |
+| **OKR-4 — Totals match the bank** | Monthly spending difference vs bank statements (C6 + Mercado Pago card) | not measured | ≤ R$ 10 | ≤ R$ 1 | Exact for 3 months in a row | Owner reconciles once a month | E04 |
+| **OKR-5 — Alerts arrive** | Transactions alerted within 1 h after the sync that brought them | n/a | 95% | 99% | 100% | Alert log vs synced transactions, weekly | E06 |
+
+**Objective 2 — Quality a senior QA would sign off on.**
+
+| ID | Measure | Today | Passable | Good | Excellent | How and when measured | Epics |
+|---|---|---|---|---|---|---|---|
+| **OKR-6 — Rules covered** | Line coverage of business-rule code in `src/` | not measured (10 tests) | 70% | 85% | 95% plus a mutation-testing score | CI coverage report on every PR | E01, E02 |
+| **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4, UJ-6 with a passing end-to-end test in CI | 0 of 5 | 3 of 5 | 5 of 5 | 5 of 5 on phone and desktop sizes | CI run on every PR | E09 |
+| **OKR-8 — QA sign-off** | Findings from two independent reviews at release: a human senior QA chosen by the owner, and the BMad review agents (`bmad-code-review`, `bmad-review`) | none held | No blocker in either | No blocker or major in either | Both recommend it as a portfolio reference | One session of each before release | E01, E09 |
+
+**Counter-metrics.**
+- Alert opt-outs or muted alerts per month — keeps **Alerts arrive (OKR-5)** honest: alerts that arrive but annoy are a failure.
+- Full test-suite run time under 5 minutes — keeps **Rules covered (OKR-6)** honest against slow, padded tests.
+- Bills checked off but not actually paid: target 0 — keeps **Bills check themselves (OKR-3)** honest.
 
 ## Scope and non-goals
 
