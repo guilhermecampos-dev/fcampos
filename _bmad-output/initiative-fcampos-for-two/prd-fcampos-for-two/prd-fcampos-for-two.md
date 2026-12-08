@@ -45,7 +45,7 @@ What must be proven: at least the basics of the whole proposal. Judged by the ow
 | ID | Measure | Today | Passable | Good | Excellent | How and when measured | Epics |
 |---|---|---|---|---|---|---|---|
 | **OKR-6 — Rules covered** | Line coverage of business-rule code in `src/` | not measured (10 tests) | 70% | 85% | 95% plus a mutation-testing score | CI coverage report on every PR | E01, E02 |
-| **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4, UJ-6 with a passing end-to-end test in CI | 0 of 5 | 3 of 5 | 5 of 5 | 5 of 5 on phone and desktop sizes | CI run on every PR | E09 |
+| **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4 with a passing end-to-end test in CI | 0 of 4 | 3 of 4 | 4 of 4 | 4 of 4 on phone and desktop sizes | CI run on every PR | E09 |
 | **OKR-8 — QA sign-off** | Findings from two independent reviews at release: a human senior QA chosen by the owner, and the BMad review agents (`bmad-code-review`, `bmad-review`) | none held | No blocker in either | No blocker or major in either | Both recommend it as a portfolio reference | One session of each before release | E01, E09 |
 
 **Counter-metrics.**
@@ -60,8 +60,8 @@ Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its o
 **In now (Release 1 — "Use it every day").**
 - Quality foundation, then the codebase translated to English with no behavior change.
 - Installable home-screen app for both partners, plus the responsive web version, behind protected access.
-- Separate views per account: Mercado Pago credit card, Mercado Pago checking account, C6 account, XP account.
-- Mercado Pago checking account excluded from every overall total (the money belongs to the owner's mother); its own view serves as the report the owner shows her.
+- Separate views per account: Mercado Pago credit card, C6 account, XP account.
+- Mercado Pago checking account hidden everywhere (the money belongs to the owner's mother); no view and no report for it.
 - C6 household account: everything buildable before the account exists; finished once the owner opens and connects it.
 - "How much can I still spend this month" and a one-tap discreet mode.
 - Bills-to-pay checklist: fixed bills registered once, the Mercado Pago bill added by itself, each bill checked off by itself when its payment appears in the C6 account.
@@ -89,7 +89,32 @@ Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its o
 | Meu Pluggy sync twice a day; Resumo, Lançamentos, Assinaturas, Parcelas, Ajustes screens | Code identifiers and comments move to English; Casa/Pessoal views become per-account views | Installable app, protected access, bills checklist, alerts, month-end review, PDF, XP and C6 connections | Classification rules (bill payments and own transfers are not spending; refunds reduce spending; yields stay out of income); sync never overwrites user-owned fields; local development on the owner's Mac keeps working |
 
 ## Invariants
-<!-- open -->
+
+Every epic inherits these. Each one becomes at least one automated test.
+
+**Money and calculations**
+- **INV-1 — Integer cents:** FCampos shall store and compute every amount as integer cents.
+- **INV-2 — One rule set:** Every screen, alert, report and export shall classify transactions with the same classification rules.
+- **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between the owner's own accounts from spending and from income.
+- **INV-4 — Refunds and yields:** FCampos shall subtract refunds (estorno) from spending and keep yields (rendimentos) out of income.
+- **INV-5 — Report adds up:** The month-end report total shall equal the sum of the transactions the report lists.
+- **INV-6 — Mother's money stays out:** FCampos shall not show the Mercado Pago checking account, or any of its transactions, on any screen, total, alert, report or export. The money there belongs to the owner's mother.
+- **INV-7 — Read only:** FCampos shall never move money, pay a bill or write anything at a bank or at Pluggy.
+
+**Categories**
+- **INV-8 — Owner's word wins:** IF a partner changed a transaction's category, owner or note, THEN the sync shall keep that change.
+- **INV-9 — No silent guess:** IF FCampos cannot classify a transaction with confidence, THEN FCampos shall mark the transaction "to review" instead of choosing a category silently.
+
+**Access**
+- **INV-10 — Household only:** FCampos shall serve financial data only to signed-in members of the household.
+- **INV-11 — No session, no data:** IF a request has no valid session, THEN FCampos shall return no financial data.
+
+**When something fails**
+- **INV-12 — Show the age of the data:** FCampos shall show the time of the last successful sync on every screen that shows amounts.
+- **INV-13 — Stale warning:** IF the last successful sync is older than 36 hours, THEN FCampos shall show a stale-data warning and email the owner.
+- **INV-14 — Never fake zeros:** IF a bank or Pluggy is unavailable, THEN FCampos shall keep showing the last synced data instead of zeros or an empty screen.
+- **INV-15 — No lost alert:** IF an alert email fails, THEN FCampos shall retry it and include the transaction in the next alert.
+- **INV-16 — Expiry warning:** IF the Pluggy client secret or a bank consent expires within 15 days, THEN FCampos shall warn the owner in the app and by email.
 
 ## Shared nouns and seams
 <!-- open -->
@@ -103,7 +128,6 @@ Captured from the owner's telling (2026-12-07). Epics are provisional (see Epic 
 - **UJ-3 — Transaction alert.** Both partners get an alert for every transaction in or out; the alert opens the app on that transaction so they can check it. Carried by: alerts (E06), accounts and balances (E04).
 - **UJ-4 — Month-end review.** Together they see what was spent and where they can save. Carried by: month review and savings (E07).
 - **UJ-5 — Saving toward a goal.** Today a receipt plus a spreadsheet row. The couple sets a goal and keeps its money in a separate account (for example at XP, a Brazilian brokerage) connected through Meu Pluggy; the app follows progress from that account's balance. Carried by: goals (E08), accounts and balances (E04).
-- **UJ-6 — Mother asks.** When his mother asks, the owner shows what moved in the Mercado Pago checking account. Carried by: accounts and balances (E04).
 
 ```mermaid
 flowchart LR
