@@ -12,7 +12,7 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 - Pluggy access is read-only: only `POST /auth` and GET calls. Never add calls that create, update, or delete anything at Pluggy.
 - Never deploy, run `wrangler secret put`, or set up a public URL without the owner's approval and an `API_TOKEN` (or Cloudflare Access) in place.
 - Never contact Pluggy, accept paid plans, or move the Pluggy app to production on the owner's behalf.
-- One branch per story, merged through a PR; never commit directly to `main`.
+- Branches: one branch per story, cut from `develop` and merged into `develop` through a PR; `main` only receives `develop` through a release PR when a release closes. Never commit directly to `develop` or `main`.
 - Commit every meaningful change (new file, feature, fix, config, migration, or document) as soon as it is complete and `npm test` passes — small, focused commits on the story branch; never end a task with finished work uncommitted. Run `git status` before committing and stage files by name, never secrets or real data.
 - Commit messages and generated documents in English; talk to the owner in Brazilian Portuguese.
 
