@@ -166,7 +166,7 @@ flowchart LR
 Captured from the owner's telling (2026-12-07). Epics are provisional (see Epic map).
 
 - **UJ-1 — Morning balance check.** Either partner, before ordering the morning Uber, opens the home-screen icon and sees how much is in the C6 account and how much can still be spent this month. Carried by: installable app (E03), accounts and balances (E04).
-- **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears on a connected account: the Mercado Pago bill when the card records the payment received (the owner pays it by Pix from his personal account, outside FCampos), other bills when their payment leaves the C6 account. Carried by: bills checklist (E05).
+- **UJ-2 — Paying the bills.** Today an Excel sheet used as a checklist. The couple sees the bills due this month, including the Mercado Pago bill. The owner registers fixed bills once; the Mercado Pago bill enters by itself. The app checks a bill off by itself when its payment appears on a connected account: the Mercado Pago bill when the card records the payment received (the owner will pay it by Pix from the C6 account; today he pays from Inter, outside FCampos), other bills when their payment leaves the C6 account. Carried by: bills checklist (E05).
 - **UJ-3 — Transaction alert.** Both partners get an alert for every transaction in or out; the alert opens the app on that transaction so they can check it. Carried by: alerts (E06), accounts and balances (E04).
 - **UJ-4 — Month-end review.** Together they see what was spent and where they can save. Carried by: month-end review (E07).
 - **UJ-5 — Saving toward a goal.** Today a receipt plus a spreadsheet row. The couple sets a goal and keeps its money in a separate account (for example at XP, a Brazilian brokerage) connected through Meu Pluggy; the app follows progress from that account's balance. Release 2 (goals are out of this PRD).
@@ -183,7 +183,6 @@ flowchart LR
 ```
 
 ## Capabilities Matrix
-<!-- open -->
 
 | ID | Capability | Owning Epics | OKRs Moved |
 |---|---|---|---|
@@ -198,7 +197,9 @@ flowchart LR
 | **CAP-9** | **Journey proof and QA reports** — end-to-end tests of UJ-1 to UJ-4, published quality reports | E08 | OKR-7, OKR-8 |
 
 ## Epic map
-<!-- open -->
+
+Agreed by the owner on 2026-12-07.
+
 
 ### E01: Quality foundation
 - Owns CAP-8, CAP-2 (tests for the current rules).
@@ -224,11 +225,19 @@ flowchart LR
 - Done when: the morning balance check (UJ-1) works on a phone.
 - Moves OKR-2, OKR-4. Needs E03 for phone use; C6 part finishes when the account exists.
 
+Saved for this epic:
+- Money flow from the owner (2026-12-07): salary lands at Inter (his) and BRB (hers), outside FCampos; each partner sends money to the C6 account; the C6 account pays the Mercado Pago bill by Pix.
+- A Pix from C6 to Mercado Pago that pays the card bill must count as a bill payment, not as spending — otherwise the month counts the card purchases twice. Match it with the card's payment-received entry.
+- Transfers from Inter or BRB into the C6 account count as household income, even when Pluggy tags them "same person transfer" (owner's decision, 2026-12-07).
+
 ### E05: Bills checklist
 - Owns CAP-5.
 - Delivers this month's bills, fixed ones registered once and the Mercado Pago bill added by itself, checked off automatically.
 - Done when: a month of bills is handled with no spreadsheet (UJ-2).
 - Moves OKR-1, OKR-3. Needs E04.
+
+Saved for this epic:
+- The Mercado Pago bill can be checked off from either side: the C6 Pix to Mercado Pago or the card's payment-received entry.
 
 ### E06: Alerts
 - Owns CAP-6, CAP-1 (problem warnings by email).
@@ -252,3 +261,26 @@ flowchart LR
 
 ## Deferred decisions and risks
 <!-- open -->
+
+| ID | Decision or question | Settled by | Needed by |
+|---|---|---|---|
+| **OQ-1 — App technology** | How the home-screen app is built (installable web app, or a wrapper for later store release) | Winston (architect) | Before E03 |
+| **OQ-2 — Sign-in** | How the two members sign in (Cloudflare Access, a login of FCampos's own, or other) | Winston | Before E03 |
+| **OQ-3 — Email service** | Which provider sends alerts and reports, within a free tier | Winston | Before E06 |
+| **OQ-4 — Test stack** | Unit runner, end-to-end tool, coverage and mutation tools, CI layout | Winston with E01 | Start of E01 |
+| **OQ-5 — Translation depth** | Whether E02 also renames database columns and API routes (needs a migration) or only code and comments | E02 | Start of E02 |
+| **OQ-6 — Bill-payment match** | The rule that pairs a C6 Pix to Mercado Pago with the card's payment-received entry (amount, date window) | E04 | When the C6 account exists |
+| **OQ-7 — "To review" threshold** | When a category counts as unsure | E04 | During E04 |
+| **OQ-8 — C6 date** | When the owner opens the C6 account and invites his wife | Owner | Before E04 finishes |
+| **OQ-9 — Senior QA reviewer** | Who the human reviewer is and when the session happens | Owner | Before release |
+| **OQ-10 — Commercial path** | Pluggy paid plan, LGPD (Brazil's data-protection law) and multi-household design | Owner | Before any commercial work (not this PRD) |
+
+**Risks to the whole.**
+
+| Risk | What is being done |
+|---|---|
+| The C6 account does not work on Meu Pluggy | Owner tests the connection as soon as the account opens; E04 builds everything else first so the rest of Release 1 does not wait |
+| Pluggy changes the free personal plan (a "15-day trial" banner was seen) | Owner asks Pluggy support (draft email awaits his approval); FCampos stays read-only so a switch of data source touches only the sync |
+| Partners expect instant alerts, but data arrives up to 24 h late | Every screen shows the data's age (INV-12); alerts state when the transaction happened |
+| The public repository leaks real financial data or secrets | Synthetic test data only; secret scanning in CI from E01; agent read-guard on `.env` and `data/` |
+| The Pluggy client secret expires every 180 days and stops the sync | Expiry warning 15 days before (INV-16) |
