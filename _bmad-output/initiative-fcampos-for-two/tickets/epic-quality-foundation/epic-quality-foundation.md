@@ -45,11 +45,11 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 ## Requirements
 
 - **E01-REQ-01 — Suite on every PR:** WHEN a pull request opens or updates, CI shall run the full test suite.
-- **E01-REQ-02 — Red blocks:** IF any test fails, THEN CI shall mark the pull request check as failed.
+- **E01-REQ-02 — Red check:** IF any test fails, THEN CI shall mark the pull request check as failed.
 - **E01-REQ-03 (OKR-6) — Coverage reported:** WHEN the suite runs in CI, CI shall publish line coverage of business-rule code in `src/`.
 - **E01-REQ-04 (OKR-6) — Coverage floor:** IF business-rule line coverage falls below 70%, THEN CI shall fail the check.
 - **E01-REQ-05 — Synthetic data only:** The test suite shall use synthetic fixtures only.
-- **E01-REQ-06 — No secrets or real data:** IF a pull request adds a secret, `.env`, `.dev.vars`, `data/` or `.wrangler/` file, THEN CI shall fail the check.
+- **E01-REQ-06 — No private files:** IF a pull request changes a path equal to `.env` or `.dev.vars`, or starting with `data/` or `.wrangler/`, THEN CI shall fail the check.
 - **E01-REQ-07 — Money rules proven:** The test suite shall verify INV-1, INV-3 and INV-4 against the classification rules and record INV-17 as a known gap.
 - **E01-REQ-08 — Read-only client:** The test suite shall verify that the Pluggy client sends only `POST /auth` and GET requests (INV-7).
 - **E01-REQ-09 — Edits survive sync:** The test suite shall verify that a sync keeps partner-edited fields (INV-8).
@@ -57,17 +57,19 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 - **E01-REQ-11 — No access, no data:** The test suite shall verify that the API returns no financial data to a request without valid access (INV-11).
 - **E01-REQ-12 (OKR-6) — Suite under 5 minutes:** The full test suite shall finish in CI in under 5 minutes.
 - **E01-REQ-13 (OKR-8) — Strategy and traceability:** The repository shall hold a test strategy that maps each invariant to the tests that prove it.
+- **E01-REQ-14 — Red blocks merge:** The branch protection of `develop` and `main` shall require the CI check to pass before a merge.
+- **E01-REQ-15 — No secrets:** IF the secret scanner finds a credential in a pull request, THEN CI shall fail the check.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | Every PR proves the money rules in CI | E01-REQ-01, -02, -03, -04, -05, -06, -07, -12, -13 | INV-1, INV-3, INV-4, INV-17 | OKR-6, OKR-8 |
+| **S1** | Every PR proves the money rules in CI | E01-REQ-01 to -07, -12 to -15 | INV-1, INV-3, INV-4, INV-17 | OKR-6, OKR-8 |
 | **S2** | Sync, Pluggy client and API keep their promises | E01-REQ-08, -09, -10, -11, -13 | INV-7, INV-8, INV-11, INV-14 | OKR-6, OKR-8 |
 
 ## Done when
 
-- A pull request with a failing test shows a red check; a green one shows coverage (E01-REQ-01 to -03).
+- A pull request with a failing test shows a red check and cannot merge; a green one shows coverage (E01-REQ-01 to -03).
 - Coverage of the business-rule files is at least 70% and CI enforces it (OKR-6 Passable).
 - INV-1, INV-3, INV-4, INV-7, INV-8, INV-11 and INV-14 each map to a passing test in the test strategy; INV-17 maps to a known-gap test that E04 flips.
 - The full suite runs in CI in under 5 minutes.
