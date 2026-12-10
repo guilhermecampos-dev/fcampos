@@ -49,7 +49,7 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 - **E01-REQ-03 (OKR-6) — Coverage reported:** WHEN the suite runs in CI, CI shall publish line coverage of business-rule code in `src/`.
 - **E01-REQ-04 (OKR-6) — Coverage floor:** IF business-rule line coverage falls below 70%, THEN CI shall fail the check.
 - **E01-REQ-05 — Synthetic data only:** The test suite shall use synthetic fixtures only.
-- **E01-REQ-06 — No private files:** IF a pull request adds, modifies or renames into `.env`, `.dev.vars`, or a path under `data/` or `.wrangler/`, THEN CI shall fail the check.
+- **E01-REQ-06 — No private files:** IF a pull request adds, modifies, or renames to or from `.env`, `.dev.vars`, or paths under `data/` or `.wrangler/`, THEN CI shall fail the check.
 - **E01-REQ-07 — Money rules proven:** The test suite shall verify INV-1, INV-3 and INV-4 against the classification rules and record INV-17 as a known gap.
 - **E01-REQ-08 — Read-only client:** The test suite shall verify that the Pluggy client sends only `POST /auth` and GET requests (INV-7).
 - **E01-REQ-09 — Edits survive sync:** The test suite shall verify that a sync keeps partner-edited fields (INV-8).
