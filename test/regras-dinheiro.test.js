@@ -78,7 +78,15 @@ test('E01-REQ-07e INV-4: yields (rendimentos) stay out of income', () => {
 
 test('E01-REQ-07f INV-17: a Pix into C6 from the other partner\'s CPF counts as income', () => {
   const l = classificar(
-    tx({ accountId: 'c6', amount: 500, description: 'Pix recebido Parceira Sintetica', categoryId: '05070000', operationType: 'PIX' }),
+    tx({
+      accountId: 'c6',
+      amount: 500,
+      description: 'Pix recebido Parceira Sintetica',
+      categoryId: '05070000',
+      operationType: 'PIX',
+      // Synthetic sender: the other partner, with an obviously fake CPF.
+      paymentData: { payer: { name: 'Parceira Sintetica', documentNumber: { type: 'CPF', value: '00000000191' } } },
+    }),
     C6,
   );
   assert.equal(l.natureza, 'receita');
@@ -92,4 +100,14 @@ test('E01-REQ-07g INV-17: same-person deposit Inter to C6 stays transferencia_in
     C6,
   );
   assert.equal(l.natureza, 'transferencia_interna');
+});
+
+test('E01-REQ-07g INV-17: a Pix into C6 described "Pagamento recebido" becomes pagamento_fatura (known gap INV-17, fixed by E04)', () => {
+  // Today's (wrong) value, pinned on purpose: the /pagamento recebido/ match in natureza() applies to
+  // every account type, not only cards. INV-17 says this deposit is income. E04's fix turns this red.
+  const l = classificar(
+    tx({ accountId: 'c6', amount: 500, description: 'Pagamento recebido', categoryId: '05070000', operationType: 'PIX' }),
+    C6,
+  );
+  assert.equal(l.natureza, 'pagamento_fatura');
 });
