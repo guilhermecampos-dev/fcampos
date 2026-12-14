@@ -61,14 +61,14 @@ context: [src/classificar.js, src/assinaturas.js, test/classificar.test.js, pack
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `scripts/guarda-arquivos-privados.mjs` -- export `ehCaminhoPrivado(p)` (strip leading `./`/`../`; equal `.env`/`.dev.vars` or prefix `data/`/`.wrangler/`), `privadosNoDiff(nameStatusText)` (`git diff --name-status -M`; skip `D`; for `R`/`C` flag the new path when either side is private), `leiturasPrivadas(fonte)` (string literals); CLI `--diff <base>` and `--testes` exit 1 listing paths -- E01-REQ-05b, -06
-- [ ] `test/guarda-arquivos-privados.test.js` -- matrix rows REQ-05b and REQ-06 from synthetic strings -- proves the guard
-- [ ] `scripts/varrer-segredos.mjs` -- run `gitleaks dir --no-banner --redact <dir>` (default `.`), pass exit code through -- single command for CI and test (E01-REQ-15)
-- [ ] `test/varrer-segredos.test.js` -- writes the sample line (assembled from pieces) into a temp dir, expects non-zero; `skip` when gitleaks missing and `CI` unset -- E01-REQ-15
-- [ ] `test/regras-dinheiro.test.js` -- INV-1/3/4/17 rows, titles start with the REQ ID; known-gap title contains "known gap INV-17, fixed by E04" -- E01-REQ-07a–g
-- [ ] `package.json` -- add `test:coverage` (built-in coverage, include the two files, `--test-coverage-lines=70`) -- E01-REQ-03, -04
-- [ ] `.github/workflows/ci.yml` -- `pull_request` to `develop`,`main`; one job `testes` with `timeout-minutes: 5`; checkout (fetch-depth 0), setup-node pinned `22.22.3`, guard `--diff origin/${base_ref}` and `--testes`, install gitleaks 8.30.1 with checksum check, scan, coverage teed into `$GITHUB_STEP_SUMMARY` -- E01-REQ-01, -02, -03, -04, -06, -12, -15
-- [ ] `docs/test-strategy.md` -- levels, tools (OQ-4), coverage scope, traceability table for every REQ and INV-1/3/4/17, known gaps naming E04, how to run -- E01-REQ-13
+- [x] `scripts/guarda-arquivos-privados.mjs` -- export `ehCaminhoPrivado(p)` (strip leading `./`/`../`; equal `.env`/`.dev.vars` or prefix `data/`/`.wrangler/`), `privadosNoDiff(nameStatusText)` (`git diff --name-status -M`; skip `D`; for `R`/`C` flag the new path when either side is private), `leiturasPrivadas(fonte)` (string literals); CLI `--diff <base>` and `--testes` exit 1 listing paths -- E01-REQ-05b, -06
+- [x] `test/guarda-arquivos-privados.test.js` -- matrix rows REQ-05b and REQ-06 from synthetic strings -- proves the guard
+- [x] `scripts/varrer-segredos.mjs` -- run `gitleaks dir --no-banner --redact <dir>` (default `.`), pass exit code through -- single command for CI and test (E01-REQ-15)
+- [x] `test/varrer-segredos.test.js` -- writes the sample line (assembled from pieces) into a temp dir, expects non-zero; `skip` when gitleaks missing and `CI` unset -- E01-REQ-15
+- [x] `test/regras-dinheiro.test.js` -- INV-1/3/4/17 rows, titles start with the REQ ID; known-gap title contains "known gap INV-17, fixed by E04" -- E01-REQ-07a–g
+- [x] `package.json` -- add `test:coverage` (built-in coverage, include the two files, `--test-coverage-lines=70`) -- E01-REQ-03, -04
+- [x] `.github/workflows/ci.yml` -- `pull_request` to `develop`,`main`; one job `testes` with `timeout-minutes: 5`; checkout (fetch-depth 0), setup-node pinned `22.22.3`, guard `--diff origin/${base_ref}` and `--testes`, install gitleaks 8.30.1 with checksum check, scan, coverage teed into `$GITHUB_STEP_SUMMARY` -- E01-REQ-01, -02, -03, -04, -06, -12, -15
+- [x] `docs/test-strategy.md` -- levels, tools (OQ-4), coverage scope, traceability table for every REQ and INV-1/3/4/17, known gaps naming E04, how to run -- E01-REQ-13
 
 **Acceptance Criteria:**
 - E01-REQ-01/-02: WHEN a throwaway PR adds a failing test, the `testes` check shall be red; the PR is then closed and its branch deleted.
@@ -78,6 +78,12 @@ context: [src/classificar.js, src/assinaturas.js, test/classificar.test.js, pack
 - E01-REQ-14: WHEN the owner says "sim", `develop` and `main` shall require the `testes` check before merge (owner-approved settings change).
 
 ## Implementation Notes
+
+- 2026-12-14: all Execution tasks done in five commits on `story/e01-1-ci-money-rules`. `npm test`: 23 tests, 22 pass, 1 skipped (E01-REQ-15, gitleaks not installed locally; with `CI=1` it fails instead of skipping, as intended). `npm run test:coverage`: 100% lines on both files; a floor check with a partial-coverage test exits 1 ("57.97% line coverage does not meet threshold of 70%"). Guard `--testes` and `--diff origin/develop` exit 0; a temp test reading `data/x.json` makes `--testes` exit 1.
+- E01-REQ-07f passes on today's code, so no second E04 gap was needed.
+- gitleaks SHA-256 for `gitleaks_8.30.1_linux_x64.tar.gz` pinned from the release's `checksums.txt`.
+- The REQ-15 test also splits the sidekiq variable name, since the gitleaks rule matches the name plus the key.
+- Blocked: pushing failed because the local `gh` token lacks the `workflow` scope (GitHub refuses to create `.github/workflows/ci.yml`). The owner must run `gh auth refresh -s workflow` (or push themselves); then the PR, the CI run, the throwaway PRs (REQ-01/02, REQ-04) and branch protection (REQ-14, after "sim") remain.
 
 ## Plan Change Log
 
