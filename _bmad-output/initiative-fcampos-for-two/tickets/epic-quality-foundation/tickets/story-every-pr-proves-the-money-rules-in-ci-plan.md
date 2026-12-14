@@ -3,14 +3,14 @@ title: 'Every PR proves the money rules in CI'
 type: feature
 ticket: '1'
 created: '2026-12-10'
-status: in-progress
+status: in-review
 baseline_revision: 'bff5cfaa1e372b8e95e291456f352bdb10a7cae1'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: [src/classificar.js, src/assinaturas.js, test/classificar.test.js, package.json]
 ---
@@ -88,6 +88,23 @@ context: [src/classificar.js, src/assinaturas.js, test/classificar.test.js, pack
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens):** high 1, medium 3, low 5, false 2, maybe-false 0; 1 deferred.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | CI-dependent ACs (REQ-01/02/03/04/12/14) unmet | false | reject | Not a code defect: they need the push, the PR and the owner's "sim"; tracked in step 5. |
+| 2 | REQ-15 never run against real gitleaks | false | reject | Not a code defect; first real run is CI, required before done. |
+| 3 | REQ-15 test passes on a gitleaks crash | medium | patch | gitleaks exits 1 on fatal errors too; assert exit 1 and "leaks found". |
+| 4 | Coverage floor is aggregate, not per file | low | patch | Node compares totals; REQ-04 reads "coverage of the files in scope", so aggregate holds; doc now says so. |
+| 5 | Quoted non-ASCII paths pass the guard | high | patch | Default core.quotePath wraps `data/extrato-março.json` in quotes; run git with core.quotePath=false. |
+| 6 | Net diff misses add-then-delete in one PR | medium | patch | Merge commits keep the PR's commits; check each commit with `git log --name-status`. Secret history gap is the owner's dir-mode choice: documented as a known gap. |
+| 7 | `--testes` misses `'data'`, `'.wrangler'`, nested exempt name | low | patch | Direct: flag bare `data`/`.wrangler` literals; exempt by exact path. Backtick-in-comment false negative rejected (unlikely, complex fix). |
+| 8 | REQ-05a presented as proven | low | patch | Doc reworded: policy, partly enforced by REQ-05b and review. |
+| 9 | 07f has no sender CPF | low | patch | Added synthetic payer with CPF. |
+| 10 | Second INV-17 cause ("Pagamento recebido" into C6) unpinned | medium | patch | Confirmed at `src/classificar.js` natureza(); added second known-gap test naming E04. |
+| 11 | Comments in English vs AGENTS.md "comments in Portuguese" | low | defer | Owner's session brief asks for English comments; reconciling needs an AGENTS.md edit. |
+| 12 | OKR-6/OKR-8 not in strategy | low | patch | Added an OKRs section. |
 
 ## Design Notes
 
