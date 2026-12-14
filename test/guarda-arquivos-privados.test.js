@@ -19,8 +19,12 @@ test('E01-REQ-05b: only the data/x.json reads in test sources are flagged', () =
     'const b = readFileSync("../data/x.json");',
     "// copy values from .env.example\nconst exemplo = '.env.example';",
     'const c = readFileSync(`test/fixtures/data/y.json`);',
+    "const d = readdirSync('data');",
+    "const e = readFileSync(join('./data', 'x.json'));",
+    'const f = rmSync("../.wrangler");',
+    "const g = 'database';",
   ];
-  assert.deepEqual(fontes.map(leiturasPrivadas), [['data/x.json'], ['../data/x.json'], [], []]);
+  assert.deepEqual(fontes.map(leiturasPrivadas), [['data/x.json'], ['../data/x.json'], [], [], ['data'], ['./data'], ['../.wrangler'], []]);
 });
 
 test('E01-REQ-06: PR diff flags added, modified and renamed private paths; deletions pass', () => {
@@ -34,6 +38,12 @@ test('E01-REQ-06: PR diff flags added, modified and renamed private paths; delet
     'A\ttest/fixtures/data/y.json',
   ].join('\n');
   assert.deepEqual(privadosNoDiff(diff), ['.env', 'data/x.json', 'data/z.json', 'notes2.json']);
+});
+
+test('E01-REQ-06: a private file added in one commit and deleted in the next is still flagged', () => {
+  // `git log --name-status --format=` output: one block per commit, newest first, blank lines between.
+  const commits = ['D\tdata/x.json', '', 'M\tsrc/classificar.js', 'A\tdata/x.json', ''].join('\n');
+  assert.deepEqual(privadosNoDiff(commits), ['data/x.json']);
 });
 
 test('E01-REQ-06: a clean diff passes', () => {
