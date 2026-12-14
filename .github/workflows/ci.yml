@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # One job, one required check name for branch protection (E01-REQ-14).
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # E01-REQ-12
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+
+      # No runtime dependencies: the tests need no `npm ci`.
+
+      - name: Private-path guard (E01-REQ-05b, E01-REQ-06)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          node scripts/guarda-arquivos-privados.mjs --diff "origin/$BASE_REF"
+          node scripts/guarda-arquivos-privados.mjs --testes
+
+      - name: Install gitleaks
+        run: |
+          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$arquivo"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$arquivo" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$arquivo" -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Secret scan (E01-REQ-15)
+        run: node scripts/varrer-segredos.mjs .
+
+      - name: Tests with coverage (E01-REQ-01 to -04, -07)
+        shell: bash
+        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/cobertura.txt"
+
+      - name: Coverage summary (E01-REQ-03)
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Line coverage (floor 70%)'
+            echo '```'
+            if [ -f "$RUNNER_TEMP/cobertura.txt" ]; then
+              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/cobertura.txt" | sed 's/^# //'
+              grep -E 'does not meet threshold|^# (tests|pass|fail|skipped) ' "$RUNNER_TEMP/cobertura.txt" | sed 's/^# //' || true
+            else
+              echo 'The test step did not run.'
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
