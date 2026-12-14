@@ -21,8 +21,9 @@ test('E01-REQ-15: the secret scan fails on gitleaks\' documented sample key', { 
     const variavel = ['BUNDLE', 'ENTERPRISE', '', 'CONTRIBSYS', '', 'COM'].join('_');
     writeFileSync(join(dir, 'config.sh'), `export ${variavel}=${chave}\n`);
     const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
-    assert.notEqual(r.status, 0, `scan should report a finding\n${r.stdout}${r.stderr}`);
-    assert.notEqual(r.status, 127, 'gitleaks did not run');
+    const saida = `${r.stdout}${r.stderr}`;
+    assert.equal(r.status, 1, `scan should report a finding\n${saida}`);
+    assert.match(saida, /leaks found/i);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
