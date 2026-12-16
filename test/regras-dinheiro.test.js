@@ -9,14 +9,18 @@ import { classificar, paraCentavos } from '../src/classificar.js';
 
 const CONTA = { id: 'conta', type: 'BANK' };
 const C6 = { id: 'c6', type: 'BANK' };
-const INTER = { id: 'inter', type: 'BANK' };
+// XP is connected to FCampos; Inter and BRB are not (INV-17).
+const XP = { id: 'xp', type: 'BANK' };
 const CARTAO = { id: 'cartao', type: 'CREDIT' };
 const tx = (extra) => ({ id: 'x', accountId: 'conta', date: '2026-12-04T15:00:00.000Z', status: 'POSTED', ...extra });
 
 // Synthetic CPFs with an invalid check digit, so they cannot belong to a real person.
 const CPF_DONO = '12345678900';
 const CPF_PARCEIRA = '98765432100';
-const pagador = (name, cpf) => ({ payer: { name, documentNumber: { type: 'CPF', value: cpf } } });
+// Sender as Pluggy reports it. `banco` is the sending bank's code: 348 is XP, 077 is Inter.
+const pagador = (name, cpf, banco) => ({
+  payer: { name, routingNumber: banco, documentNumber: { type: 'CPF', value: cpf } },
+});
 
 test('E01-REQ-07a INV-1: decimal amounts become integer cents without rounding error', () => {
   assert.equal(paraCentavos(0.1 + 0.2), 30);
@@ -52,14 +56,14 @@ test('E01-REQ-07b INV-3: a bill payment is neither spending nor income, on check
 });
 
 test('E01-REQ-07c INV-3: a transfer between own connected accounts is neither spending nor income', () => {
-  // Both legs are the owner's own accounts, and the destination is not C6 (see E01-REQ-07g).
+  // XP to C6: both accounts are connected to FCampos, so this stays internal after E04 too.
   const saida = classificar(
-    tx({ amount: -500, description: 'Transferência enviada', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
-    CONTA,
+    tx({ accountId: 'xp', amount: -500, description: 'Transferência enviada', categoryId: '04000000' }),
+    XP,
   );
   const entrada = classificar(
-    tx({ accountId: 'inter', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
-    INTER,
+    tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO, '348') }),
+    C6,
   );
   assert.equal(saida.natureza, 'transferencia_interna');
   assert.equal(entrada.natureza, 'transferencia_interna');
@@ -93,7 +97,7 @@ test('E01-REQ-07f INV-17: an incoming Pix into C6 with no special category count
       description: 'Pix recebido Parceira Sintetica',
       categoryId: '05070000',
       operationType: 'PIX',
-      paymentData: pagador('Parceira Sintetica', CPF_PARCEIRA),
+      paymentData: pagador('Parceira Sintetica', CPF_PARCEIRA, '077'),
     }),
     C6,
   );
@@ -101,11 +105,13 @@ test('E01-REQ-07f INV-17: an incoming Pix into C6 with no special category count
   assert.equal(l.valor_centavos, 50000);
 });
 
-test('E01-REQ-07g INV-17: same-person deposit into C6 stays transferencia_interna (known gap INV-17, fixed by E04)', () => {
+test('E01-REQ-07g INV-17: same-person deposit from Inter into C6 stays transferencia_interna (known gap INV-17, fixed by E04)', () => {
   // Today's (wrong) value, pinned on purpose: INV-17 says this is income. E04's fix turns this red.
-  // Same input as E01-REQ-07c's incoming leg except the destination, C6: E04 keys its fix on that.
+  // Same input as E01-REQ-07c's incoming leg except the origin: Inter is not connected to FCampos.
+  // E04's rule is "the money comes from an account outside FCampos", not "the destination is C6":
+  // XP to C6 (E01-REQ-07c) must stay internal, or INV-3 breaks.
   const l = classificar(
-    tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
+    tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO, '077') }),
     C6,
   );
   assert.equal(l.natureza, 'transferencia_interna');
