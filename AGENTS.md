@@ -29,6 +29,7 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 
 ## Conventions that differ from defaults
 
+- Never fix a bank, bank code, account, number of household members or data provider in source code; they come from data or settings (PRD, Scope and non-goals, design rule). Named banks may appear in tests as examples.
 - Money is integer cents (`*_centavos`), dates are `YYYY-MM-DD` in America/Sao_Paulo — use `paraCentavos` and `dataLocal` from `src/classificar.js`.
 - Sign rules differ by account: on checking accounts outflows are negative; on credit cards purchases are positive and payments negative. `classificar()` normalizes this; never compare raw Pluggy amounts across account types.
 - Bill payments (fatura, the credit card bill) and transfers between the owner's own accounts are neither spending nor income; refunds (estorno) reduce spending; yields (rendimentos) stay out of income.

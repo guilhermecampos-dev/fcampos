@@ -91,12 +91,12 @@ Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its o
 - No App Store or Play Store release (both charge a fee).
 - No features for other households; "commercial later" is a door left open, not work.
 
-**Design rule that keeps that door open (owner, 2026-12-16).** A later launch would be for anyone: one person, a couple or a larger household. So the code never fixes a bank, an account, a number of members or the data provider:
-- Whether money comes from inside or outside FCampos is decided from the household's connected accounts, never from bank names or codes.
-- Which account is the shared one (today C6), which accounts are hidden (today the mother's Mercado Pago checking account) and who owns each account are settings or data, not code.
-- A household has one or more members; nothing assumes exactly two.
+**Design rule that keeps that door open (owner, 2026-12-16).** A later launch would be for anyone: one person, a couple or a larger household. So the source code never fixes a bank, an account, a number of members or the data provider:
+- Whether money comes from inside or outside the household is decided by comparing the sender's bank, branch and account with the stored data of the household's own accounts (connected accounts owned by a member). No bank, bank code or account is fixed in source code.
+- Which account is the shared one (today C6), which accounts are hidden and who owns each account are settings or data, not code.
+- A household has one or more members; nothing assumes exactly two. Where requirements say "partner" or "either partner", read "any member of the household".
 - Pluggy stays behind the Pluggy client (`src/pluggy.js`), so another provider can replace it. Meu Pluggy is used today only because it is free for personal use.
-- Named banks (C6, Inter, BRB, XP, Mercado Pago) appear in tests and documents as synthetic examples of the owner's household only.
+- Named banks (C6, Inter, BRB, XP, Mercado Pago) appear in tests and documents as examples; the data in tests (names, CPFs, amounts) is synthetic.
 
 **What the existing app keeps.**
 
@@ -305,5 +305,5 @@ Saved for this epic:
 
 ## Changelog
 
-- 1.6.0 (2026-12-16): Owner's design rule added under Scope and non-goals — no bank, account, member count or data provider fixed in code, so a later launch can serve any household of one or more people. OQ-10 widened to match.
+- 1.6.0 (2026-12-16): Owner's design rule added under Scope and non-goals — no bank, account, member count or data provider fixed in source code, so a later launch can serve any household of one or more people; inside or outside the household is decided by matching the sender against the household's own accounts; "partner" in requirements means any member. OQ-10 widened to match.
 - 1.5.1 (2026-12-08): INV-8 and INV-17 wording clarified after the PR #2 ticket review — INV-8 is "Partner's edit wins" (category, assigned person or note); INV-17 covers either partner's outside account, whatever the sending CPF.
