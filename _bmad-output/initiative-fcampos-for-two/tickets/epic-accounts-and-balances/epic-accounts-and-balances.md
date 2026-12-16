@@ -39,6 +39,7 @@ Either partner checks each account's balance and how much can still be spent thi
 ## Notes
 
 - Decision: 2026-12-08 — E04 fixes INV-17: a deposit into C6 from either partner's account outside FCampos (Inter, BRB) counts as income, and only transfers between two connected accounts are internal (INV-3). It flips E01 story 1's known-gap INV-17 test to assert the correct result. Source: E01 epic Notes, `Source conflict:` line.
+- Decision: 2026-12-16 — The INV-17 fix follows the PRD design rule (Scope and non-goals): "outside FCampos" means the sending account is not one of the household's connected accounts, and the shared account (today C6) is a setting. No bank name, bank code or account id is fixed in code; E01's 07c (XP to C6, both connected, stays internal) and 07g (Inter to C6) differ only by whether the origin is connected.
 - Decision: 2026-12-08 — E04 also fixes the second INV-17 cause: the `/pagamento recebido/` description match must apply to cards only, not to a Pix into C6.
 - Decision: 2026-12-08 — E04 fixes the two sync gaps E01 pins: partner edits lost when a pending transaction posts under a new id (INV-8), and stored pending rows removed after an empty successful response (INV-14).
 - Open question: how to classify money leaving C6 for Inter or BRB (the mirror of INV-17) — spending, a transfer, or a reduction of income?
