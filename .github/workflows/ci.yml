@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # One job, one required check name for branch protection (E01-REQ-14).
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # E01-REQ-12
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # Actions pinned by commit SHA; every later step runs PR code, which needs no Git credentials.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.3
+
+      # No runtime dependencies: the tests need no `npm ci`.
+
+      # A PR can edit the checks that judge it. Flag any such change for the reviewer.
+      - name: Changes to the checks themselves
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guarda-|varrer-|cobertura)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
+          if [ -n "$alterados" ]; then
+            echo "::warning::This PR changes the CI checks; review them before merging: $(echo $alterados)"
+            { echo '## This PR changes the CI checks'; echo '```'; echo "$alterados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The guard runs as the base branch has it, so a PR cannot loosen the guard that judges it.
+      - name: Private-path guard (E01-REQ-05b, E01-REQ-06)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          guarda=scripts/guarda-arquivos-privados.mjs
+          if git cat-file -e "origin/$BASE_REF:$guarda" 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/base/scripts"
+            git show "origin/$BASE_REF:$guarda" > "$RUNNER_TEMP/base/$guarda"
+            guarda="$RUNNER_TEMP/base/$guarda"
+          else
+            echo "::warning::$BASE_REF has no private-path guard yet; running the PR's own copy."
+          fi
+          node "$guarda" --diff "origin/$BASE_REF"
+          node "$guarda" --testes
+
+      - name: Install gitleaks
+        run: |
+          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$arquivo"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$arquivo" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$arquivo" -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Secret scan (E01-REQ-15)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          node scripts/varrer-segredos.mjs .
+          node scripts/varrer-segredos.mjs --git "origin/$BASE_REF..HEAD" .
+
+      - name: Tests with coverage (E01-REQ-01 to -04, -07)
+        shell: bash
+        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/cobertura.txt"
+
+      - name: Coverage summary (E01-REQ-03)
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Line coverage (floor 70% per file)'
+            echo '```'
+            if [ -f "$RUNNER_TEMP/cobertura.txt" ]; then
+              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //'
+              grep -E '^coverage: |^. (tests|pass|fail|skipped) ' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //' || true
+            else
+              echo 'The test step did not run.'
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

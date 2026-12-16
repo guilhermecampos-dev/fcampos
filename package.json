@@ -12,6 +12,7 @@
     "db:migrar": "wrangler d1 migrations apply fcampos --local",
     "sincronizar": "curl -s -X POST http://localhost:8787/api/sincronizar",
     "test": "node --test test/*.test.js",
+    "test:coverage": "node scripts/cobertura.mjs",
     "testar-pluggy": "node scripts/testar-pluggy.mjs",
     "testar-pluggy:detalhes": "node scripts/testar-pluggy.mjs --detalhes"
   },

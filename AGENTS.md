@@ -34,7 +34,7 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 - Bill payments (fatura, the credit card bill) and transfers between the owner's own accounts are neither spending nor income; refunds (estorno) reduce spending; yields (rendimentos) stay out of income.
 - Sync must never overwrite user-owned columns (`pessoa`, `categoria_manual`, `observacao`, `apelido`, `visao`).
 - Every value interpolated into HTML in `public/app.js` goes through `esc()`.
-- Identifiers and comments are in Portuguese until the planned English-translation story lands; until then match the file you are editing.
+- Identifiers are in Portuguese until the planned English-translation story (E02) lands; until then match the file you are editing. New code comments and new test titles are in English; existing Portuguese comments and test titles stay as they are until E02.
 
 ## Known pitfalls
 
