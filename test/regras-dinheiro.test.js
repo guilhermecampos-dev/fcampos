@@ -4,19 +4,19 @@ import { classificar, paraCentavos } from '../src/classificar.js';
 
 // Money-rule invariants (INV-1, INV-3, INV-4, INV-17), with synthetic transactions only.
 // `natureza` is what the API sums on (src/index.js): income = `receita`,
-// spending = `gasto` minus `estorno`; everything else is neither.
+// spending = `gasto` minus `estorno`; everything else is neither. These tests pin `natureza` and
+// `valor_centavos`; the sums themselves are proven against the real query in story E01-2.
 
 const CONTA = { id: 'conta', type: 'BANK' };
 const C6 = { id: 'c6', type: 'BANK' };
+const INTER = { id: 'inter', type: 'BANK' };
 const CARTAO = { id: 'cartao', type: 'CREDIT' };
 const tx = (extra) => ({ id: 'x', accountId: 'conta', date: '2026-12-04T15:00:00.000Z', status: 'POSTED', ...extra });
 
-// Same sums as the monthly totals query in src/index.js.
-function totais(linhas) {
-  const soma = (natureza, sinal) =>
-    linhas.filter((l) => l.natureza === natureza).reduce((total, l) => total + sinal * l.valor_centavos, 0);
-  return { entradas: soma('receita', 1), gastos: soma('gasto', -1) - soma('estorno', 1) };
-}
+// Synthetic CPFs with an invalid check digit, so they cannot belong to a real person.
+const CPF_DONO = '12345678900';
+const CPF_PARCEIRA = '98765432100';
+const pagador = (name, cpf) => ({ payer: { name, documentNumber: { type: 'CPF', value: cpf } } });
 
 test('E01-REQ-07a INV-1: decimal amounts become integer cents without rounding error', () => {
   assert.equal(paraCentavos(0.1 + 0.2), 30);
@@ -48,24 +48,31 @@ test('E01-REQ-07b INV-3: a bill payment is neither spending nor income, on check
   );
   assert.equal(naConta.natureza, 'pagamento_fatura');
   assert.equal(noCartao.natureza, 'pagamento_fatura');
-  assert.deepEqual(totais([naConta, noCartao]), { entradas: 0, gastos: 0 });
+  assert.deepEqual([naConta.valor_centavos, noCartao.valor_centavos], [-102534, 102534]);
 });
 
 test('E01-REQ-07c INV-3: a transfer between own connected accounts is neither spending nor income', () => {
-  const saida = classificar(tx({ amount: -500, description: 'Transferência enviada', categoryId: '04000000' }), CONTA);
-  const entrada = classificar(tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida', categoryId: '04000000' }), C6);
+  // Both legs are the owner's own accounts, and the destination is not C6 (see E01-REQ-07g).
+  const saida = classificar(
+    tx({ amount: -500, description: 'Transferência enviada', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
+    CONTA,
+  );
+  const entrada = classificar(
+    tx({ accountId: 'inter', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
+    INTER,
+  );
   assert.equal(saida.natureza, 'transferencia_interna');
   assert.equal(entrada.natureza, 'transferencia_interna');
-  assert.deepEqual(totais([saida, entrada]), { entradas: 0, gastos: 0 });
+  assert.deepEqual([saida.valor_centavos, entrada.valor_centavos], [-50000, 50000]);
 });
 
 test('E01-REQ-07d INV-4: a card refund (estorno) is positive and reduces spending', () => {
   const compra = classificar(tx({ amount: 50, description: 'Loja', categoryId: '08000000' }), CARTAO);
   const estorno = classificar(tx({ amount: -20, description: 'ESTORNO Loja', operationType: 'ESTORNO', categoryId: '08000000' }), CARTAO);
   assert.equal(estorno.natureza, 'estorno');
-  assert.ok(estorno.valor_centavos > 0);
-  assert.equal(totais([compra]).gastos, 5000);
-  assert.equal(totais([compra, estorno]).gastos, 3000);
+  assert.equal(compra.natureza, 'gasto');
+  assert.equal(compra.valor_centavos, -5000);
+  assert.equal(estorno.valor_centavos, 2000);
 });
 
 test('E01-REQ-07e INV-4: yields (rendimentos) stay out of income', () => {
@@ -73,10 +80,12 @@ test('E01-REQ-07e INV-4: yields (rendimentos) stay out of income', () => {
   const porDescricao = classificar(tx({ amount: 0.37, description: 'Rendimento' }), CONTA);
   assert.equal(porCategoria.natureza, 'rendimento');
   assert.equal(porDescricao.natureza, 'rendimento');
-  assert.equal(totais([porCategoria, porDescricao]).entradas, 0);
+  assert.deepEqual([porCategoria.valor_centavos, porDescricao.valor_centavos], [101, 37]);
 });
 
-test('E01-REQ-07f INV-17: a Pix into C6 from the other partner\'s CPF counts as income', () => {
+test('E01-REQ-07f INV-17: an incoming Pix into C6 with no special category counts as income', () => {
+  // natureza() does not read the sender: any positive credit without a special category is income.
+  // Whether a Pix from the owner's own CPF should count is for E04 to decide.
   const l = classificar(
     tx({
       accountId: 'c6',
@@ -84,19 +93,19 @@ test('E01-REQ-07f INV-17: a Pix into C6 from the other partner\'s CPF counts as 
       description: 'Pix recebido Parceira Sintetica',
       categoryId: '05070000',
       operationType: 'PIX',
-      // Synthetic sender: the other partner, with an obviously fake CPF.
-      paymentData: { payer: { name: 'Parceira Sintetica', documentNumber: { type: 'CPF', value: '00000000191' } } },
+      paymentData: pagador('Parceira Sintetica', CPF_PARCEIRA),
     }),
     C6,
   );
   assert.equal(l.natureza, 'receita');
-  assert.equal(totais([l]).entradas, 50000);
+  assert.equal(l.valor_centavos, 50000);
 });
 
-test('E01-REQ-07g INV-17: same-person deposit Inter to C6 stays transferencia_interna (known gap INV-17, fixed by E04)', () => {
+test('E01-REQ-07g INV-17: same-person deposit into C6 stays transferencia_interna (known gap INV-17, fixed by E04)', () => {
   // Today's (wrong) value, pinned on purpose: INV-17 says this is income. E04's fix turns this red.
+  // Same input as E01-REQ-07c's incoming leg except the destination, C6: E04 keys its fix on that.
   const l = classificar(
-    tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida Inter', categoryId: '04000000' }),
+    tx({ accountId: 'c6', amount: 500, description: 'Transferência recebida', categoryId: '04000000', paymentData: pagador('Dono Sintetico', CPF_DONO) }),
     C6,
   );
   assert.equal(l.natureza, 'transferencia_interna');
