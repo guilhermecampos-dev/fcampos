@@ -1,10 +1,10 @@
 ---
 title: "FCampos for Two"
 template: prd
-version: 1.5.1
+version: 1.6.0
 status: final
 created: "2026-12-07"
-updated: "2026-12-08"
+updated: "2026-12-16"
 sources: [AGENTS.md, README.md, src/, public/]
 ---
 
@@ -90,6 +90,13 @@ Sorted with the owner on 2026-12-07. Release 1 is this PRD; Release 2 gets its o
 - FCampos never moves money or pays bills; it only reads.
 - No App Store or Play Store release (both charge a fee).
 - No features for other households; "commercial later" is a door left open, not work.
+
+**Design rule that keeps that door open (owner, 2026-12-16).** A later launch would be for anyone: one person, a couple or a larger household. So the source code never fixes a bank, an account, a number of members or the data provider:
+- Whether money comes from inside or outside the household is decided by comparing the sender's bank, branch and account with the stored data of the household's own accounts (connected accounts owned by a member). No bank, bank code or account is fixed in source code.
+- Which account is the shared one (today C6), which accounts are hidden and who owns each account are settings or data, not code.
+- A household has one or more members; nothing assumes exactly two. Where requirements say "partner" or "either partner", read "any member of the household".
+- Pluggy stays behind the Pluggy client (`src/pluggy.js`), so another provider can replace it. Meu Pluggy is used today only because it is free for personal use.
+- Named banks (C6, Inter, BRB, XP, Mercado Pago) appear in tests and documents as examples; the data in tests (names, CPFs, amounts) is synthetic.
 
 **What the existing app keeps.**
 
@@ -284,7 +291,7 @@ Saved for this epic:
 | **OQ-7 — "To review" threshold** | When a category counts as unsure | E04 | During E04 |
 | **OQ-8 — C6 date** | When the owner opens the C6 account and invites his wife | Owner | Before E04 finishes |
 | **OQ-9 — Senior QA reviewer** | Who the human reviewer is and when the session happens | Owner | Before release |
-| **OQ-10 — Commercial path** | Pluggy paid plan, LGPD (Brazil's data-protection law) and multi-household design | Owner | Before any commercial work (not this PRD) |
+| **OQ-10 — Commercial path** | Pluggy paid plan or another provider, LGPD (Brazil's data-protection law) and multi-household design for households of any size (the design rule under Scope and non-goals already applies) | Owner | Before any commercial work (not this PRD) |
 
 **Risks to the whole.**
 
@@ -298,4 +305,5 @@ Saved for this epic:
 
 ## Changelog
 
+- 1.6.0 (2026-12-16): Owner's design rule added under Scope and non-goals — no bank, account, member count or data provider fixed in source code, so a later launch can serve any household of one or more people; inside or outside the household is decided by matching the sender against the household's own accounts; "partner" in requirements means any member. OQ-10 widened to match.
 - 1.5.1 (2026-12-08): INV-8 and INV-17 wording clarified after the PR #2 ticket review — INV-8 is "Partner's edit wins" (category, assigned person or note); INV-17 covers either partner's outside account, whatever the sending CPF.
