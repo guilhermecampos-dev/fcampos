@@ -3,11 +3,12 @@
 // Fails when any commit of a pull request adds, modifies or renames to or from a private path,
 // or when a test source reads one. Private paths hold the owner's real data and secrets.
 // Each commit is checked, not only the net change, so a file added and then deleted
-// within the PR is still flagged: it would land in Git history.
+// within the PR is still flagged: it would land in Git history. Merge commits are checked
+// against their first parent, so a private file added while resolving a merge is flagged too.
 //
 // Usage:
 //   node scripts/guarda-arquivos-privados.mjs --diff <base>   # checks every commit in <base>..HEAD
-//                                                             # (`git log --no-merges --name-status -M`)
+//                                                             # (`git log -z --name-status -M --diff-merges=first-parent`)
 //   node scripts/guarda-arquivos-privados.mjs --testes        # checks string literals in test/ sources
 // Exit 1 lists the offending paths.
 
@@ -16,7 +17,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const EXATOS = new Set(['.env', '.dev.vars']);
+// Secret files at any depth: `.env`, `.env.local`, `.dev.vars`, `.dev.vars.staging` and the like.
+// Example files (`.env.example`, `.dev.vars.example`) hold variable names only and are allowed.
+const SEGREDOS = /^(?:\.env|\.dev\.vars)(?:\..+)?$/;
+const EXEMPLO = /\.example$/;
 const PREFIXOS = ['data/', '.wrangler/'];
 // Private directories named on their own, as in `readdirSync('data')` or `join('data', 'x.json')`.
 // Flagged in test sources only; in a diff a path is always a file.
@@ -32,29 +36,40 @@ function semPrefixoRelativo(p) {
   return caminho;
 }
 
-/** True when the whole path is private: `.env`, `.dev.vars`, or under `data/` or `.wrangler/`. */
+/**
+ * True when the whole path is private: a `.env*` or `.dev.vars*` file at any depth (except
+ * `*.example`), or anything under `data/` or `.wrangler/` at the root.
+ */
 export function ehCaminhoPrivado(p) {
   const caminho = semPrefixoRelativo(p);
-  return EXATOS.has(caminho) || PREFIXOS.some((prefixo) => caminho.startsWith(prefixo));
+  const nome = caminho.split('/').pop();
+  if (SEGREDOS.test(nome) && !EXEMPLO.test(nome)) return true;
+  return PREFIXOS.some((prefixo) => caminho.startsWith(prefixo));
 }
 
 /**
- * Private paths in `--name-status -M` output (`git diff` or `git log --format=`), one line per change.
+ * Private paths in `-z --name-status -M` output (`git diff` or `git log --format=`): NUL-separated
+ * fields, a status followed by one path, or by two for a rename or copy. NUL output keeps every path
+ * verbatim; git would otherwise C-quote paths holding `"`, `\\` or a tab.
  * Deletions pass, so a PR can remove private data committed by mistake.
  * For a rename or copy, the new path is flagged when either side is private.
  */
-export function privadosNoDiff(textoNameStatus) {
+export function privadosNoDiff(saidaZ) {
   const achados = [];
-  for (const linha of String(textoNameStatus ?? '').split('\n')) {
-    if (!linha.trim()) continue;
-    const [status, ...caminhos] = linha.split('\t');
+  const campos = String(saidaZ ?? '').split('\0');
+  for (let i = 0; i < campos.length; i++) {
+    // Blank fields separate commits; the newline git leaves before each status is not part of it.
+    const status = campos[i].trim();
+    if (!status) continue;
     const tipo = status.charAt(0);
-    if (tipo === 'D') continue;
     if (tipo === 'R' || tipo === 'C') {
-      const [antigo, novo] = caminhos;
+      const [antigo, novo] = [campos[i + 1], campos[i + 2]];
+      i += 2;
       if (ehCaminhoPrivado(antigo) || ehCaminhoPrivado(novo)) achados.push(novo);
-    } else if (ehCaminhoPrivado(caminhos[0])) {
-      achados.push(caminhos[0]);
+    } else {
+      const caminho = campos[i + 1];
+      i += 1;
+      if (tipo !== 'D' && ehCaminhoPrivado(caminho)) achados.push(caminho);
     }
   }
   return achados;
@@ -87,11 +102,11 @@ function fontesDeTeste(dir) {
 function main(args) {
   let achados;
   if (args[0] === '--diff' && args[1]) {
-    // quotePath=false keeps non-ASCII paths unquoted, so `data/extrato-março.json` still matches.
+    // -z keeps paths verbatim, so `data/extrato-março.json` still matches.
     const saida = execFileSync(
       'git',
-      ['-c', 'core.quotePath=false', 'log', '--no-merges', '--name-status', '-M', '--format=', `${args[1]}..HEAD`],
-      { encoding: 'utf8' },
+      ['log', '-z', '--diff-merges=first-parent', '--name-status', '-M', '--format=', `${args[1]}..HEAD`],
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
     );
     achados = privadosNoDiff(saida);
   } else if (args[0] === '--testes') {
