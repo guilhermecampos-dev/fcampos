@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conferirCobertura } from '../scripts/cobertura.mjs';
+import { conferirCobertura, ESCOPO, PISO } from '../scripts/cobertura.mjs';
 
 const RAIZ = '/repo';
 const registro = (arquivo, lh, lf) => `SF:${RAIZ}/${arquivo}\nDA:1,1\nLH:${lh}\nLF:${lf}\nend_of_record`;
@@ -20,4 +20,12 @@ test('E01-REQ-03: a file in scope that is missing from the report fails', () => 
 
 test('E01-REQ-03: exactly the floor passes', () => {
   assert.equal(conferirCobertura(registro('src/a.js', 70, 100), ['src/a.js'], 70, RAIZ)[0].ok, true);
+});
+
+test('E01-REQ-04 OKR-6: the coverage scope is the five business-rule files, at a 70% floor', () => {
+  assert.deepEqual(
+    [...ESCOPO].sort(),
+    ['src/assinaturas.js', 'src/classificar.js', 'src/index.js', 'src/pluggy.js', 'src/sync.js'],
+  );
+  assert.equal(PISO, 70);
 });

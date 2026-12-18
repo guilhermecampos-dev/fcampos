@@ -5,7 +5,7 @@
   "description": "FCampos: finanças do casal com dados automáticos via Meu Pluggy",
   "type": "module",
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "wrangler dev --test-scheduled",

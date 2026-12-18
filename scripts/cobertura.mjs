@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ESCOPO = ['src/classificar.js', 'src/assinaturas.js'];
+export const ESCOPO = ['src/classificar.js', 'src/assinaturas.js', 'src/sync.js', 'src/pluggy.js', 'src/index.js'];
 export const PISO = 70;
 
 /** Covered and total lines per file, from lcov text, keyed by path relative to `raiz`. */
