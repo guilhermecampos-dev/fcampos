@@ -54,7 +54,7 @@ const PAGINAS = {
   [CARTAO.id]: [[tx('c1', CARTAO, 89.9)]],
 };
 
-const fakeCompleto = (extra = {}) => pluggyFalso({ itens: [ITEM], contas: [CORRENTE, CARTAO], paginas: PAGINAS, ...extra });
+const falsoCompleto = (extra = {}) => pluggyFalso({ itens: [ITEM], contas: [CORRENTE, CARTAO], paginas: PAGINAS, ...extra });
 
 const sincronizarCom = (db, { fetchImpl }) =>
   sincronizar(
@@ -82,11 +82,11 @@ const ultimaSincronizacao = (db) => db.sqlite.prepare('SELECT * FROM sincronizac
 
 test('E01-REQ-08a/b INV-7: a full sync only authenticates and reads', async () => {
   const db = criarD1();
-  const fake = fakeCompleto();
-  const r = await sincronizarCom(db, fake);
+  const falso = falsoCompleto();
+  const r = await sincronizarCom(db, falso);
 
   assert.equal(r.ok, true);
-  assert.deepEqual(rotas(fake.chamadas), [
+  assert.deepEqual(rotas(falso.chamadas), [
     'POST /auth',
     `GET /items/${ITEM.id}`,
     'GET /accounts',
@@ -94,10 +94,10 @@ test('E01-REQ-08a/b INV-7: a full sync only authenticates and reads', async () =
     'GET /v2/transactions',
     'GET /v2/transactions',
   ]);
-  somenteLeitura(fake.chamadas);
+  somenteLeitura(falso.chamadas);
 
   // Page 2 repeats the query (accountId, dateFrom) and adds only the cursor.
-  const [p1, p2] = fake.chamadas.filter((c) => c.caminho === '/v2/transactions');
+  const [p1, p2] = falso.chamadas.filter((c) => c.caminho === '/v2/transactions');
   assert.equal(p2.busca.get('accountId'), CORRENTE.id);
   assert.equal(p2.busca.get('dateFrom'), p1.busca.get('dateFrom'));
   assert.equal(p2.busca.get('after'), 'p1');
@@ -110,7 +110,7 @@ test('E01-REQ-08a/b INV-7: a full sync only authenticates and reads', async () =
 
 test("E01-REQ-09a/b INV-8: a sync keeps the partner's edits and updates Pluggy's columns", async () => {
   const db = criarD1();
-  await sincronizarCom(db, fakeCompleto());
+  await sincronizarCom(db, falsoCompleto());
 
   await editar(db, '/api/transacoes/t1', { pessoa: 'Pessoa A', categoria_manual: 'Mercado', observacao: 'nota sintetica' });
   await editar(db, `/api/contas/${CORRENTE.id}`, { apelido: 'Conta da casa', visao: 'casa' });
@@ -148,9 +148,9 @@ test("E01-REQ-09c INV-8: a pending transaction that posts under a new id loses t
   await editar(db, '/api/transacoes/p1', { pessoa: 'Pessoa B', categoria_manual: 'Farmacia', observacao: 'nota' });
 
   const postada = { ...pendente, id: 'p1-posted', status: 'POSTED' };
-  const fake = pluggyFalso({ itens: [ITEM], contas: [CORRENTE], paginas: { [CORRENTE.id]: [[postada]] } });
-  const r = await sincronizarCom(db, fake);
-  somenteLeitura(fake.chamadas);
+  const falso = pluggyFalso({ itens: [ITEM], contas: [CORRENTE], paginas: { [CORRENTE.id]: [[postada]] } });
+  const r = await sincronizarCom(db, falso);
+  somenteLeitura(falso.chamadas);
 
   // Today's behavior: the edited row is deleted and the new row starts blank. E04 carries the edits over.
   assert.equal(r.removidasPendentes, 1);
@@ -177,15 +177,15 @@ const valoresDasContas = (db) =>
 for (const { id, chave, erro } of FALHAS) {
   test(`${id}/e INV-14: HTTP 500 on ${chave} keeps stored data and records the failure`, async () => {
     const db = criarD1();
-    assert.equal((await sincronizarCom(db, fakeCompleto())).ok, true);
+    assert.equal((await sincronizarCom(db, falsoCompleto())).ok, true);
     const transacoesAntes = instantaneo(db, 'transacoes');
     const contasAntes = valoresDasContas(db);
     const contasExatasAntes = instantaneo(db, 'contas');
     assert.ok(transacoesAntes.length > 0 && contasAntes.length > 0);
 
-    const fake = fakeCompleto({ falhas: { [chave]: 500 } });
-    const r = await sincronizarCom(db, fake);
-    somenteLeitura(fake.chamadas);
+    const falso = falsoCompleto({ falhas: { [chave]: 500 } });
+    const r = await sincronizarCom(db, falso);
+    somenteLeitura(falso.chamadas);
 
     assert.equal(r.ok, false);
     assert.deepEqual(instantaneo(db, 'transacoes'), transacoesAntes);
@@ -221,22 +221,22 @@ test('E01-REQ-10d INV-14: an empty successful response removes stored pending ro
 test('E01-REQ-08 INV-7: an expired authorization skips the item without reading its accounts', async () => {
   const db = criarD1();
   const vencido = { ...ITEM, error: { code: 'USER_AUTHORIZATION_EXPIRED' } };
-  const fake = pluggyFalso({ itens: [vencido], contas: [CORRENTE] });
-  const r = await sincronizarCom(db, fake);
+  const falso = pluggyFalso({ itens: [vencido], contas: [CORRENTE] });
+  const r = await sincronizarCom(db, falso);
 
   assert.equal(r.ok, true);
   assert.ok(r.itens[0].aviso);
-  assert.deepEqual(rotas(fake.chamadas), ['POST /auth', `GET /items/${ITEM.id}`]);
-  somenteLeitura(fake.chamadas);
+  assert.deepEqual(rotas(falso.chamadas), ['POST /auth', `GET /items/${ITEM.id}`]);
+  somenteLeitura(falso.chamadas);
 });
 
 test('E01-REQ-10e: a sync with no configured item records the failure without calling Pluggy', async () => {
   const db = criarD1();
-  const fake = fakeCompleto();
-  const r = await sincronizar({ DB: db, PLUGGY_ITEM_IDS: ' , ' }, { fetchImpl: fake.fetchImpl, agora: AGORA });
+  const falso = falsoCompleto();
+  const r = await sincronizar({ DB: db, PLUGGY_ITEM_IDS: ' , ' }, { fetchImpl: falso.fetchImpl, agora: AGORA });
 
   assert.equal(r.ok, false);
-  assert.equal(fake.chamadas.length, 0);
+  assert.equal(falso.chamadas.length, 0);
   assert.equal(ultimaSincronizacao(db).ok, 0);
   assert.match(ultimaSincronizacao(db).erro, /PLUGGY_ITEM_IDS/);
 });

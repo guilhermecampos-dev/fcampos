@@ -10,9 +10,9 @@ const CREDENCIAIS = { clientId: 'cliente-sintetico', clientSecret: 'segredo-sint
 // A fetchImpl that answers every request with one fixed response.
 const respondendo = (status, texto) => async () => new Response(texto, { status });
 
-test('E01-REQ-10e: a non-2xx response raises ErroPluggy with the status and the call', async () => {
-  const fake = pluggyFalso({ falhas: { 'GET /accounts': 503 } });
-  const p = new Pluggy({ ...CREDENCIAIS, fetchImpl: fake.fetchImpl });
+test('Pluggy client: a non-2xx response raises ErroPluggy with the status and the call', async () => {
+  const falso = pluggyFalso({ falhas: { 'GET /accounts': 503 } });
+  const p = new Pluggy({ ...CREDENCIAIS, fetchImpl: falso.fetchImpl });
   await p.autenticar();
   await assert.rejects(p.contas('item-x'), (e) => {
     assert.ok(e instanceof ErroPluggy);
@@ -21,10 +21,10 @@ test('E01-REQ-10e: a non-2xx response raises ErroPluggy with the status and the 
     assert.equal(e.detalhe.code, 503);
     return true;
   });
-  somenteLeitura(fake.chamadas);
+  somenteLeitura(falso.chamadas);
 });
 
-test('E01-REQ-10e: an expired client secret says so', async () => {
+test('Pluggy client: an expired client secret says so', async () => {
   const p = new Pluggy({
     ...CREDENCIAIS,
     fetchImpl: respondendo(401, JSON.stringify({ codeDescription: 'CLIENT_SECRET_EXPIRED' })),
@@ -37,13 +37,13 @@ test('E01-REQ-10e: an expired client secret says so', async () => {
   });
 });
 
-test('E01-REQ-10e: an /auth response without apiKey is an error', async () => {
+test('Pluggy client: an /auth response without apiKey is an error', async () => {
   const p = new Pluggy({ ...CREDENCIAIS, fetchImpl: respondendo(200, '{}') });
   await assert.rejects(p.autenticar(), (e) => e instanceof ErroPluggy && /apiKey/.test(e.message));
   assert.equal(p.apiKey, null);
 });
 
-test('E01-REQ-10e: a non-JSON error body is kept, truncated, in the error detail', async () => {
+test('Pluggy client: a non-JSON error body is kept, truncated, in the error detail', async () => {
   const p = new Pluggy({ ...CREDENCIAIS, fetchImpl: respondendo(502, '<html>gateway</html>'.repeat(30)) });
   await assert.rejects(p.item('item-x'), (e) => {
     assert.equal(e.status, 502);
@@ -53,28 +53,28 @@ test('E01-REQ-10e: a non-JSON error body is kept, truncated, in the error detail
   });
 });
 
-test('E01-REQ-10e: missing credentials fail before any request', () => {
+test('Pluggy client: missing credentials fail before any request', () => {
   assert.throws(() => new Pluggy({ clientId: 'cliente-sintetico' }), /PLUGGY_CLIENT_SECRET/);
 });
 
 test('E01-REQ-08a INV-7: the client sends the key on reads and stops when the cursor repeats', async () => {
   const vistos = [];
-  const fake = pluggyFalso();
+  const falso = pluggyFalso();
   const fetchImpl = async (url, opcoes) => {
     vistos.push(opcoes.headers['X-API-KEY'] ?? null);
     if (url.includes('/v2/transactions')) {
       // The same cursor again would loop forever; the client must stop.
-      fake.chamadas.push({ metodo: 'GET', caminho: '/v2/transactions', busca: new URL(url).searchParams });
+      falso.chamadas.push({ metodo: (opcoes.method ?? 'GET').toUpperCase(), caminho: '/v2/transactions', busca: new URL(url).searchParams });
       return new Response(JSON.stringify({ results: [{ id: 'x' }], next: '/v2/transactions?after=igual' }));
     }
-    return fake.fetchImpl(url, opcoes);
+    return falso.fetchImpl(url, opcoes);
   };
   const p = new Pluggy({ ...CREDENCIAIS, fetchImpl });
   await p.autenticar();
   const lista = await p.transacoes('conta-x');
 
   assert.equal(lista.length, 2);
-  assert.deepEqual(rotas(fake.chamadas), ['POST /auth', 'GET /v2/transactions', 'GET /v2/transactions']);
+  assert.deepEqual(rotas(falso.chamadas), ['POST /auth', 'GET /v2/transactions', 'GET /v2/transactions']);
   assert.deepEqual(vistos, [null, 'chave-sintetica', 'chave-sintetica']);
-  somenteLeitura(fake.chamadas);
+  somenteLeitura(falso.chamadas);
 });
