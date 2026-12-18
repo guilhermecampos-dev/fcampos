@@ -3,14 +3,14 @@ title: 'Sync, Pluggy client and API keep their promises'
 type: feature
 ticket: '2'
 created: '2026-12-18'
-status: in-progress
+status: built
 baseline_revision: '267c38092652a0362409f234bf4dd875574d74ec'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql, migrations/0002_assinaturas_ignoradas.sql, docs/test-strategy.md, scripts/cobertura.mjs]
 ---
@@ -89,6 +89,23 @@ context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql,
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens):** high 0, medium 2, low 8, false 2, maybe-false 0; none deferred. All patches applied by the implementer in commits 1577e32, 333f3c4, ae42b9b.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | Refusal loops skip `/api/parcelas`, `/api/assinaturas`, `/api/categorias`, `POST /api/sincronizar` | medium | patch | Confirmed in `ROTAS_COM_DADOS`; added to REQ-11a/11b refusals, and a refused sync records no Pluggy call. |
+| 2 | Localhost positive controls titled E01-REQ-11a run without a token | low | patch | Retitled E01-REQ-11b; strategy rows fixed. |
+| 3 | 500-handler test titled E01-REQ-10e | low | patch | No sync involved; retitled "API: …". |
+| 4 | Client error tests titled E01-REQ-10e | low | patch | They never record a sync; retitled "Pluggy client: …", dropped from the REQ-10e row. |
+| 5 | Cursor-repeat wrapper hard-codes `GET` | medium | patch | `somenteLeitura` could not see a non-GET there; now records the real method. |
+| 6 | Strategy claims `somenteLeitura()` runs in every test | low | patch | Row now names the tests that call it. |
+| 7 | E01-REQ-04 row misses the new scope test | low | patch | Added. |
+| 8 | English identifiers `fake*` | low | patch | Renamed to `falso*` (AGENTS.md naming rule). |
+| 9 | Account PATCH with `saldo_centavos` not re-read | low | patch | Asserts 32050 after the refused edit. |
+| 10 | CI acceptance criterion unmet | false | reject | Not a code defect; the PR and CI run come next. |
+| 11 | Plan file uncommitted | false | reject | Mid-workflow frontmatter; committed with the built status. |
+| 12 | Known-gap text says Pluggy's account values move | low | patch | The failing fake serves the seed values; reworded to what the test proves. |
 
 ## Design Notes
 
