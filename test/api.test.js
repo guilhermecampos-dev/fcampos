@@ -11,10 +11,10 @@ const TOKEN = 'token-sintetico-de-teste';
 
 // `/api/sincronizar` and `scheduled()` build the client without fetchImpl, so the global fetch
 // is replaced by the fake for this file: no request can leave the process.
-const fakeGlobal = pluggyFalso();
+const falsoGlobal = pluggyFalso();
 const fetchOriginal = globalThis.fetch;
 before(() => {
-  globalThis.fetch = fakeGlobal.fetchImpl;
+  globalThis.fetch = falsoGlobal.fetchImpl;
 });
 after(() => {
   globalThis.fetch = fetchOriginal;
@@ -91,7 +91,23 @@ async function assertRecusado(resp, contexto) {
   assert.deepEqual(Object.keys(corpo), ['erro'], contexto);
 }
 
-const ROTAS_COM_DADOS = ['/api/contas', '/api/transacoes', '/api/resumo?mes=2026-11', '/api/status', '/api/cartoes'];
+const ROTAS_COM_DADOS = [
+  '/api/contas',
+  '/api/transacoes',
+  '/api/resumo?mes=2026-11',
+  '/api/status',
+  '/api/cartoes',
+  '/api/parcelas',
+  '/api/assinaturas',
+  '/api/categorias',
+];
+
+// A refused sync never reaches Pluggy.
+async function assertSincronizarRecusado(db, opcoes, contexto) {
+  const antes = falsoGlobal.chamadas.length;
+  await assertRecusado(await pedir(db, '/api/sincronizar', { ...opcoes, metodo: 'POST' }), `${contexto} sincronizar`);
+  assert.equal(falsoGlobal.chamadas.length, antes, `${contexto} sincronizar called Pluggy`);
+}
 
 test('E01-REQ-11a INV-11: with a token set, a request without the right bearer token gets no data', async () => {
   const db = bancoComDados();
@@ -108,6 +124,7 @@ test('E01-REQ-11a INV-11: with a token set, a request without the right bearer t
       for (const caminho of ROTAS_COM_DADOS) {
         await assertRecusado(await pedir(db, caminho, { host, headers, env }), `${host} ${caminho} ${JSON.stringify(headers)}`);
       }
+      await assertSincronizarRecusado(db, { host, headers, env }, `${host} ${JSON.stringify(headers)}`);
       // A refused write changes nothing.
       const patch = await pedir(db, '/api/transacoes/t2', { host, headers, env, metodo: 'PATCH', corpo: { pessoa: 'Intrusa' } });
       await assertRecusado(patch, `${host} PATCH`);
@@ -127,6 +144,7 @@ test('E01-REQ-11b INV-11: with no token set, only localhost gets data', async ()
     for (const caminho of ROTAS_COM_DADOS) {
       await assertRecusado(await pedir(db, caminho, { host }), `${host} ${caminho}`);
     }
+    await assertSincronizarRecusado(db, { host }, host);
   }
   for (const host of ['localhost', '127.0.0.1', '[::1]']) {
     const r = await pedirJson(db, '/api/contas', { host });
@@ -179,7 +197,7 @@ test('E01-REQ-07 INV-3 INV-4: monthly sums count income and spending minus refun
   assert.equal(janeiro.gastos_mes_anterior_centavos, 9900);
 });
 
-test('E01-REQ-11a: the read routes answer on localhost', async () => {
+test('E01-REQ-11b: positive control, the read routes answer on localhost', async () => {
   const db = bancoComDados();
 
   const lista = (await pedirJson(db, '/api/transacoes?mes=2026-11&conta=corrente&visao=casa&limite=5')).corpo;
@@ -209,7 +227,7 @@ test('E01-REQ-11a: the read routes answer on localhost', async () => {
   assert.ok(Array.isArray(assinaturas.corpo.assinaturas));
 });
 
-test('E01-REQ-11a: the write routes change only user-owned data', async () => {
+test('E01-REQ-11b: positive control, the write routes on localhost change only user-owned data', async () => {
   const db = bancoComDados();
 
   assert.deepEqual((await pedirJson(db, '/api/assinaturas/ignorar', { metodo: 'POST', corpo: { servico: 'servico-x' } })).corpo, { ok: true });
@@ -227,6 +245,7 @@ test('E01-REQ-11a: the write routes change only user-owned data', async () => {
   assert.deepEqual(conta, { id: 'cartao', nome: 'Cartao Sintetico', apelido: 'Cartao da casa', visao: 'casa' });
   assert.ok((await pedirJson(db, '/api/contas/cartao', { metodo: 'PATCH', corpo: { visao: 'outra' } })).corpo.erro);
   assert.ok((await pedirJson(db, '/api/contas/cartao', { metodo: 'PATCH', corpo: { saldo_centavos: 0 } })).corpo.erro);
+  assert.equal(db.sqlite.prepare("SELECT saldo_centavos FROM contas WHERE id = 'cartao'").get().saldo_centavos, 32050);
 
   const cartao = (await pedirJson(db, '/api/cartoes/5678', { metodo: 'PUT', corpo: { pessoa: 'Pessoa B' } })).corpo;
   assert.deepEqual(cartao, { final: '5678', pessoa: 'Pessoa B', apelido: null });
@@ -235,7 +254,7 @@ test('E01-REQ-11a: the write routes change only user-owned data', async () => {
   assert.equal((await pedirJson(db, '/api/cartoes/12', { metodo: 'PUT', corpo: {} })).status, 404);
 });
 
-test('E01-REQ-10e: an unexpected error answers 500 with the message only', async (t) => {
+test('API: an unexpected error answers 500 with the message only', async (t) => {
   t.mock.method(console, 'error', () => {});
   const db = bancoComDados();
   const r = await pedirJson(db, '/api/assinaturas/ignorar', { metodo: 'POST', corpo: 'not json' });
@@ -257,5 +276,5 @@ test('E01-REQ-08 INV-7: the sync route and the cron only read from Pluggy', asyn
   await worker.scheduled({}, { DB: db, ...env }, { waitUntil: (p) => esperas.push(p) });
   await Promise.all(esperas);
   assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM sincronizacoes WHERE ok = 0').get().n, 2);
-  somenteLeitura(fakeGlobal.chamadas);
+  somenteLeitura(falsoGlobal.chamadas);
 });
