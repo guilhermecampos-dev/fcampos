@@ -3,8 +3,8 @@ title: 'Sync, Pluggy client and API keep their promises'
 type: feature
 ticket: '2'
 created: '2026-12-18'
-status: ready-for-dev
-baseline_revision: ''
+status: in-progress
+baseline_revision: '267c38092652a0362409f234bf4dd875574d74ec'
 route: full
 route_source: auto
 risk: medium
@@ -61,14 +61,14 @@ context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql,
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `test/ajuda-d1.js` -- `criarD1()`: `DatabaseSync(':memory:')`, applies `migrations/*.sql` sorted; D1-shaped `prepare/bind/run/first/all` (plain-object rows) and transactional `batch` -- the local database (OQ-4)
-- [ ] `test/ajuda-pluggy.js` -- `pluggyFalso({itens, contas, paginas, falhas})` returns `{fetchImpl, chamadas}` recording `{metodo, caminho, busca}`; `falhas` maps a request key to an HTTP status; `somenteLeitura(chamadas)` asserts POST only to `/auth`
-- [ ] `test/sync.test.js` -- matrix rows REQ-08, -09, -10 (with fixed `agora`), each sync test also asserts `somenteLeitura`
-- [ ] `test/api.test.js` -- matrix rows REQ-11; positive controls; `/api/resumo` sums against the real query (closes the strategy's "monthly sums" gap); remaining routes once each for coverage
-- [ ] `test/pluggy.test.js` -- client error paths: non-2xx raises `ErroPluggy` with status, expired secret message, missing `apiKey`, non-JSON body
-- [ ] `scripts/cobertura.mjs` + `test/cobertura.test.js` -- add the three files to `ESCOPO`; test that the scope is the five business-rule files -- E01-REQ-04, OKR-6
-- [ ] `package.json` -- `engines.node` to `>=22.13` (node:sqlite)
-- [ ] `docs/test-strategy.md` -- levels, tools, scope, traceability for REQ-08a–11b and INV-7/8/11/14, known gaps INV-8/INV-14 naming E04, Node version -- E01-REQ-13
+- [x] `test/ajuda-d1.js` -- `criarD1()`: `DatabaseSync(':memory:')`, applies `migrations/*.sql` sorted; D1-shaped `prepare/bind/run/first/all` (plain-object rows) and transactional `batch` -- the local database (OQ-4)
+- [x] `test/ajuda-pluggy.js` -- `pluggyFalso({itens, contas, paginas, falhas})` returns `{fetchImpl, chamadas}` recording `{metodo, caminho, busca}`; `falhas` maps a request key to an HTTP status; `somenteLeitura(chamadas)` asserts POST only to `/auth`
+- [x] `test/sync.test.js` -- matrix rows REQ-08, -09, -10 (with fixed `agora`), each sync test also asserts `somenteLeitura`
+- [x] `test/api.test.js` -- matrix rows REQ-11; positive controls; `/api/resumo` sums against the real query (closes the strategy's "monthly sums" gap); remaining routes once each for coverage
+- [x] `test/pluggy.test.js` -- client error paths: non-2xx raises `ErroPluggy` with status, expired secret message, missing `apiKey`, non-JSON body
+- [x] `scripts/cobertura.mjs` + `test/cobertura.test.js` -- add the three files to `ESCOPO`; test that the scope is the five business-rule files -- E01-REQ-04, OKR-6
+- [x] `package.json` -- `engines.node` to `>=22.13` (node:sqlite)
+- [x] `docs/test-strategy.md` -- levels, tools, scope, traceability for REQ-08a–11b and INV-7/8/11/14, known gaps INV-8/INV-14 naming E04, Node version -- E01-REQ-13
 
 **Acceptance Criteria:**
 - OKR-6: WHEN `npm run test:coverage` runs, each of the five files shall reach at least 70% line coverage.
@@ -77,6 +77,14 @@ context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql,
 - WHEN the PR's CI run finishes, the `testes` check shall be green within 5 minutes.
 
 ## Implementation Notes
+
+- 2026-12-18: all Execution tasks done in four commits on `story/e01-2-sync-client-api`; `src/` unchanged. `npm test`: 55 pass, 0 fail (gitleaks is not installed locally, so the E01-REQ-15 tests skip). `npm run test:coverage`: exit 0; lines classificar 100%, assinaturas 100%, sync 100%, pluggy 95.79% (only the 429 retry uncovered), index 100%. Guard `--testes`: exit 0.
+- Manual mutations (each reverted with `git checkout src/`): client `POST` to `/items/…` -> 11 red (INV-7, E01-REQ-08a); sync overwrites `observacao` -> 1 red, overwrites `visao` -> 1 red (INV-8); token compared by substring -> 1 red, host matched by prefix (`localhost…`, `192.168…`) -> 1 red (INV-11); failure path zeroes balances -> 4 red, deletes a stored row -> 4 red (INV-14).
+- The fake's `falhas` keys may carry a query (`GET /v2/transactions?after=p1`) to fail one page only.
+- `test/api.test.js` replaces the global `fetch` with the fake for the file, because `/api/sincronizar` and `scheduled()` build the client without `fetchImpl`.
+- Headers are whitespace-trimmed by `Request`, so a trailing space after the token is not a distinct case; the refusal set uses lowercase `bearer` instead.
+- `package-lock.json` `engines` follows `package.json` (>=22.13). README's Node 20.12 line is about `npm run testar-pluggy`, which still runs there, so it stays.
+- Not done here: PR and CI run (the `testes` check under 5 minutes), and the review pass.
 
 ## Plan Change Log
 
