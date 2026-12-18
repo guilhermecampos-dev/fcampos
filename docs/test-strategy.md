@@ -37,7 +37,7 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | E01-REQ-02 | A failing test turns the check red | `npm run test:coverage` exit code in job `testes`; throwaway PR with a failing test |
 | E01-REQ-14 | Red check blocks merge | Branch protection of `develop` and `main` requires `testes` (owner-approved setting) |
 | E01-REQ-03 | Coverage published | "Coverage summary" step writes the coverage table to the job summary |
-| E01-REQ-04 | 70% line floor | `scripts/cobertura.mjs` (per file); `test/cobertura.test.js`: "E01-REQ-03: …" tests; throwaway PR with tests removed |
+| E01-REQ-04 | 70% line floor | `scripts/cobertura.mjs` (per file); `test/cobertura.test.js`: "E01-REQ-03: …" tests and "E01-REQ-04 OKR-6: the coverage scope is the five business-rule files…"; throwaway PR with tests removed |
 | E01-REQ-05a | Synthetic fixtures only | A policy (Test data section above), not fully automated: enforced in part by the E01-REQ-05b guard and otherwise by PR review |
 | E01-REQ-05b | No private reads in tests | `test/guarda-arquivos-privados.test.js`: "E01-REQ-05b: …" tests; CI runs `--testes` with the base branch's copy of the guard |
 | E01-REQ-06 | No private files in a PR | `test/guarda-arquivos-privados.test.js`: "E01-REQ-06: …" tests; the script tests run it against temporary repositories; CI runs the base branch's copy with `--diff origin/<base>`, which checks every commit of the PR, merge commits against their first parent |
@@ -50,16 +50,16 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | E01-REQ-07f | Incoming Pix into C6 defaults to income (the sender is not read yet) | `test/regras-dinheiro.test.js`: "E01-REQ-07f INV-17: …" |
 | E01-REQ-07g | INV-17 gap pinned | `test/regras-dinheiro.test.js`: the two "E01-REQ-07g INV-17: … (known gap INV-17, fixed by E04)" tests |
 | E01-REQ-08a | The sync only reads from Pluggy | `test/sync.test.js`: "E01-REQ-08a/b INV-7: …" (exact request sequence) and `somenteLeitura()` in every sync test; `test/api.test.js`: "E01-REQ-08 INV-7: …" (sync route and cron); `test/pluggy.test.js`: "E01-REQ-08a INV-7: …" |
-| E01-REQ-08b | Every request is `POST /auth` or `GET` | `somenteLeitura()` in `test/ajuda-pluggy.js`, called by every sync and client test |
+| E01-REQ-08b | Every request is `POST /auth` or `GET` | `somenteLeitura()` in `test/ajuda-pluggy.js`, called by every test in `test/sync.test.js` that reaches Pluggy (the no-item test asserts no request at all), by two tests in `test/pluggy.test.js` (non-2xx response, cursor repeat) and by "E01-REQ-08 INV-7: …" in `test/api.test.js` |
 | E01-REQ-09a/b | A sync keeps the partner's edits and updates Pluggy's columns | `test/sync.test.js`: "E01-REQ-09a/b INV-8: …" |
 | E01-REQ-09c | Pending transaction posted under a new id | `test/sync.test.js`: "E01-REQ-09c INV-8: … (known gap INV-8, fixed by E04)" |
 | E01-REQ-10a | HTTP 500 on transactions keeps stored data | `test/sync.test.js`: "E01-REQ-10a/e INV-14: HTTP 500 on GET /v2/transactions …" |
 | E01-REQ-10b | HTTP 500 on page 2 keeps stored data | `test/sync.test.js`: "E01-REQ-10b/e INV-14: HTTP 500 on GET /v2/transactions?after=p1 …" |
 | E01-REQ-10c | HTTP 500 on `/auth` or `/accounts` keeps stored data | `test/sync.test.js`: the two "E01-REQ-10c/e INV-14: …" tests |
 | E01-REQ-10d | Empty successful response | `test/sync.test.js`: "E01-REQ-10d INV-14: … (known gap INV-14, fixed by E04)" |
-| E01-REQ-10e | A failed sync is recorded | Every "E01-REQ-10…/e" test checks the last `sincronizacoes` row (`ok = 0`, `erro` names the call and the status); `test/pluggy.test.js`: "E01-REQ-10e: …" client error paths |
-| E01-REQ-11a | With a token set, no token, no data | `test/api.test.js`: "E01-REQ-11a INV-11: …" (no header, wrong token, other scheme, raw token, from localhost too; a refused PATCH writes nothing; right token gets data) and the per-route "E01-REQ-11a: …" positive controls |
-| E01-REQ-11b | With no token set, only localhost | `test/api.test.js`: "E01-REQ-11b INV-11: …" |
+| E01-REQ-10e | A failed sync is recorded | Every "E01-REQ-10…/e" test checks the last `sincronizacoes` row (`ok = 0`, `erro` names the call and the status); `test/sync.test.js`: "E01-REQ-10e: a sync with no configured item …" |
+| E01-REQ-11a | With a token set, no token, no data | `test/api.test.js`: "E01-REQ-11a INV-11: …" (no header, wrong token, other scheme, raw token, lowercase scheme, from localhost too, on every data route and `POST /api/sincronizar`; a refused PATCH writes nothing and a refused sync calls no Pluggy; right token gets data) |
+| E01-REQ-11b | With no token set, only localhost | `test/api.test.js`: "E01-REQ-11b INV-11: …" (every data route and `POST /api/sincronizar` refused off localhost) and the two "E01-REQ-11b: positive control, …" tests (read and write routes on localhost) |
 | E01-REQ-12 | Under 5 minutes | `timeout-minutes: 5` on job `testes`; CI run log |
 | E01-REQ-13 | Strategy and traceability | This document |
 
@@ -81,7 +81,7 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 - **INV-17, second cause, fixed by E04.** The `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. The test "E01-REQ-07g INV-17: a Pix into C6 described "Pagamento recebido" becomes pagamento_fatura (known gap INV-17, fixed by E04)" asserts today's `pagamento_fatura`; E04 must flip it to `receita`.
 - **INV-8, fixed by E04.** When a pending transaction posts under a new id, the sync deletes the pending row (and the partner's edits on it) and inserts the posted one blank. "E01-REQ-09c INV-8: … (known gap INV-8, fixed by E04)" asserts today's behavior; E04 must flip it to carry the edits over.
 - **INV-14, fixed by E04.** A successful but empty transactions response is trusted: stored pending rows in the window are deleted. "E01-REQ-10d INV-14: … (known gap INV-14, fixed by E04)" asserts today's behavior; E04 must flip it to keep them.
-- **Accounts are written before transactions are read.** On a transactions failure the account row is already refreshed from Pluggy (`atualizado_em` and Pluggy's values move); E01-REQ-10a checks the values are present and not zeroed, not that the row is byte-identical.
+- **Accounts are written before transactions are read.** On a transactions failure the account row has already been rewritten (`atualizado_em` moves); E01-REQ-10a and E01-REQ-10b check its values are present and not zeroed, not that the row is byte-identical.
 - **A PR can still edit the workflow that judges it.** The private-path guard runs from the base branch, and changes to the check scripts, workflows or gitleaks config are flagged in the run, but the workflow file itself comes from the PR. This guards against accidental loosening, not a hostile PR; review flagged changes before merging.
 - **Secrets committed before this story.** The PR history scan covers new commits only. Rotate any key that was ever committed.
 
