@@ -81,7 +81,7 @@ The shipped `thorough` set includes a verification-gap lens. It is also inspecti
 The build session chose "Approve and continue" on 2026-12-18 because the story is `hitl: false` (no person step required) and the task asked for an open PR. It said so in its report the same day, before the merge on 2026-12-22. The owner approved the story 1.1 plan in person on 2026-12-14. No written rule says which behavior is right: `AGENTS.md` does not mention plan approval. No defect was traced to the missing approval.
 
 **F8. The PR reviews were written by a second agent session, not by a person.** *Fix now (action A6).*
-The session logs show that the owner asked a separate Claude session to review both PRs, and that session broke the code on purpose and drafted the comments. The owner published the PR #10 review. GitHub shows only the owner's account, so a portfolio reader would take these for human reviews. This matters for OKR-8, which asks for one review by a human senior QA and one by the BMad agents. Neither has been held.
+The session logs show that the owner asked a separate Claude session to review PRs #6 and #10, and that session broke the code on purpose and drafted the comments. The owner published the PR #10 review; the agent posted its summary comment directly, at the owner's request. The same applies outside this epic: an agent session also drafted the review comments on PR #2 (19) and PR #3 (6), and the review of PR #11, which adds this retrospective, is agent-written and says so. GitHub shows only the owner's account, so a portfolio reader would take these for human reviews. This matters for OKR-8, which asks for one review by a human senior QA and one by the BMad agents. Neither has been held.
 
 **F9. Story 1.1's plan does not record its second review.** *Accept.*
 The PR #6 review changed the coverage floor, the guard and the secret scan, but the plan's triage log stops at pass 1 and its change log is empty. Its frozen decision still names the replaced `--test-coverage-lines=70` option. Story 1.2's plan records its second pass. The PR and the strategy hold the current facts.
@@ -120,16 +120,16 @@ Nothing to follow through on: no previous retrospective file exists. E01 is the 
 
 ## Action items
 
-The owner approved all eight on 2026-12-22. None has started: approval does not apply them. This retrospective changed no code, setting or ticket.
+The owner approved all eight on 2026-12-22. None has started: approval does not apply them. This retrospective changed no code or setting. Its only ticket change is one line in the [E04 Notes](../epic-accounts-and-balances/epic-accounts-and-balances.md#notes) that points to F1, F2, F3 and A3, so that the builder of E04 finds them before A3 is done.
 
 | # | Action | Type | Owner | From |
 | --- | --- | --- | --- | --- |
 | A1 | Set `review = "auto"` in `_bmad/custom/bmad-build.toml`, so that plans on the full route get the thorough lenses | Process | Owner approves; agent applies | F6 |
 | A2 | For stories that add or change tests of an invariant, require deliberate breaks chosen by someone other than the builder, and record caught and missed breaks in the plan | Process | Sofia (PO) adds it to the story `Verify` lines | F4, F6 |
-| A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy | Spec reconciliation | Sofia (PO) | F1, F2, F3 |
+| A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy; complete the sender's branch and account number in the 07c and 07g test data, which today has only the bank code (`routingNumber`), and define the result when a Pix arrives without them | Spec reconciliation | Sofia (PO) | F1, F2, F3 |
 | A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Test gaps before E02](#test-gaps-before-e02) | Amelia (developer) | F4 |
 | A5 | Write the owner's rule in `AGENTS.md`: an agent may approve its own plan only when the plan's risk is low; medium-risk and high-risk plans wait for the owner | Process | Agent applies | F7 |
-| A6 | Document that agents wrote the reviews of PRs #6 and #10, and choose the human senior QA for OKR-8 before release | Process | Agent documents; owner chooses the person | F8 |
+| A6 | Document that agents wrote the reviews of PRs #2, #3, #6, #10 and #11, and choose the human senior QA for OKR-8 before release | Process | Agent documents; owner chooses the person | F8 |
 | A7 | Reconcile E01-REQ-04, E01-REQ-06 and E01-REQ-07f with what was built | Spec reconciliation | Sofia (PO) | F10 |
 | A8 | Create a story for a mutation-testing tool with a published score (OKR-6 Excellent); split from A4 because E02 does not need it | Remediation | Sofia (PO) writes; Amelia (developer) builds | F4 |
 
