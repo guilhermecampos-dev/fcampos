@@ -8,7 +8,7 @@ headless: false
 
 # Retrospective: Quality foundation (E01)
 
-> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). The owner approved all action items the same day; none has started.
+> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). The owner approved all action items the same day.
 
 ## Epic summary
 
@@ -120,7 +120,7 @@ Nothing to follow through on: no previous retrospective file exists. E01 is the 
 
 ## Action items
 
-The owner approved all eight on 2026-12-22. None has started: approval does not apply them. This retrospective changed no code or setting. Its only ticket change is one line in the [E04 Notes](../epic-accounts-and-balances/epic-accounts-and-balances.md#notes) that points to F1, F2, F3 and A3, so that the builder of E04 finds them before A3 is done.
+The owner approved all eight on 2026-12-22. Approval does not apply them: only A4 has started, in its own [build plan](../../plan-e01-test-gaps-before-e02.md). This retrospective changed no code or setting. Its only ticket change is one line in the [E04 Notes](../epic-accounts-and-balances/epic-accounts-and-balances.md#notes) that points to F1, F2, F3 and A3, so that the builder of E04 finds them before A3 is done.
 
 | # | Action | Type | Owner | From |
 | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ The owner approved all eight on 2026-12-22. None has started: approval does not 
 
 ## Test gaps before E02
 
-Scope of action A4. Status: approved by the owner on 2026-12-22, not started.
+Scope of action A4. Status: approved by the owner on 2026-12-22; tests written the same day, see the [build plan](../../plan-e01-test-gaps-before-e02.md).
 
 **Goal:** close the five missed breaks of F4 before E02 (English codebase). E02 renames all of `src/` and relies on this suite as its safety net.
 

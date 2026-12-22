@@ -56,13 +56,13 @@ const PAGINAS = {
 
 const falsoCompleto = (extra = {}) => pluggyFalso({ itens: [ITEM], contas: [CORRENTE, CARTAO], paginas: PAGINAS, ...extra });
 
-const sincronizarCom = (db, { fetchImpl }, agora = AGORA) =>
+const sincronizarCom = (db, { fetchImpl }, agora = AGORA, itemIds = ITEM.id) =>
   sincronizar(
     {
       DB: db,
       PLUGGY_CLIENT_ID: 'cliente-sintetico',
       PLUGGY_CLIENT_SECRET: 'segredo-sintetico',
-      PLUGGY_ITEM_IDS: ITEM.id,
+      PLUGGY_ITEM_IDS: itemIds,
     },
     { fetchImpl, agora },
   );
@@ -108,6 +108,41 @@ test('E01-REQ-08a/b INV-7: a full sync only authenticates and reads', async () =
   assert.equal(ultimaSincronizacao(db).ok, 1);
 });
 
+test('Sync: a sync stores every transaction of an account with more than one batch of 50', async () => {
+  const db = criarD1();
+  // 120 transactions over two pages: three write batches, the last one partial.
+  const muitas = Array.from({ length: 120 }, (_, i) => tx(`t${String(i).padStart(3, '0')}`, CORRENTE, -(i + 1)));
+  const falso = pluggyFalso({ itens: [ITEM], contas: [CORRENTE], paginas: { [CORRENTE.id]: [muitas.slice(0, 70), muitas.slice(70)] } });
+  const r = await sincronizarCom(db, falso);
+  somenteLeitura(falso.chamadas);
+
+  assert.equal(r.ok, true);
+  assert.equal(r.transacoes, 120);
+  assert.deepEqual(
+    instantaneo(db, 'transacoes').map((t) => [t.id, t.valor_centavos]),
+    muitas.map((t) => [t.id, t.amount * 100]),
+  );
+});
+
+test('Sync: a sync reads every connected item, not only the first', async () => {
+  const db = criarD1();
+  const item2 = { ...ITEM, id: 'item-sintetico-2' };
+  const conta2 = { ...CORRENTE, id: 'conta-item-2', itemId: item2.id };
+  const falso = pluggyFalso({
+    itens: [ITEM, item2],
+    contas: [CORRENTE, conta2],
+    paginas: { [CORRENTE.id]: [[tx('t1', CORRENTE, -12.34)]], [conta2.id]: [[tx('t2', conta2, -56.78)]] },
+  });
+  const r = await sincronizarCom(db, falso, AGORA, `${ITEM.id}, ${item2.id}`);
+  somenteLeitura(falso.chamadas);
+
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.itens.map((i) => i.id), [ITEM.id, item2.id]);
+  assert.deepEqual(instantaneo(db, 'itens').map((i) => i.id), [ITEM.id, item2.id]);
+  assert.deepEqual(instantaneo(db, 'contas').map((c) => [c.id, c.item_id]), [[CORRENTE.id, ITEM.id], [conta2.id, item2.id]].sort());
+  assert.deepEqual(instantaneo(db, 'transacoes').map((t) => [t.id, t.conta_id]), [['t1', CORRENTE.id], ['t2', conta2.id]]);
+});
+
 test("E01-REQ-09a/b INV-8: a sync keeps the partner's edits and updates Pluggy's columns", async () => {
   const db = criarD1();
   await sincronizarCom(db, falsoCompleto());
@@ -139,6 +174,45 @@ test("E01-REQ-09a/b INV-8: a sync keeps the partner's edits and updates Pluggy's
   assert.deepEqual({ apelido: conta.apelido, visao: conta.visao }, { apelido: 'Conta da casa', visao: 'casa' });
   assert.equal(conta.nome, 'Conta Renomeada');
   assert.equal(conta.saldo_centavos, 99999);
+});
+
+test("E01-REQ-09b INV-8: a re-sync rewrites every column that comes from Pluggy, natureza included", async () => {
+  const antes = tx('c1', CARTAO, 89.9, { category: 'Shopping', categoryId: '08000000' });
+  // The same transaction id, later reported as a refund, with every other field changed too.
+  const depois = tx('c1', CARTAO, -45.5, {
+    date: '2026-12-06T15:00:00.000Z',
+    description: 'Devolucao sintetica',
+    status: 'PENDING',
+    operationType: 'ESTORNO',
+    category: 'Groceries',
+    categoryId: '10000000',
+    merchant: { name: 'Loja Sintetica' },
+    creditCardMetadata: {
+      cardNumber: '1234',
+      installmentNumber: 2,
+      totalInstallments: 3,
+      billForecastDate: '2027-01',
+      purchaseDate: '2026-11-06T15:00:00.000Z',
+    },
+  });
+  const servir = (t) => pluggyFalso({ itens: [ITEM], contas: [CARTAO], paginas: { [CARTAO.id]: [[t]] } });
+
+  const db = criarD1();
+  await sincronizarCom(db, servir(antes));
+  const primeira = linha(db, 'transacoes', 'c1');
+  assert.equal(primeira.natureza, 'gasto');
+  await sincronizarCom(db, servir(depois));
+  const relida = linha(db, 'transacoes', 'c1');
+  assert.equal(relida.natureza, 'estorno');
+
+  // The re-read row equals the one a first sync of the same data writes.
+  const limpo = criarD1();
+  await sincronizarCom(limpo, servir(depois));
+  assert.deepEqual(relida, linha(limpo, 'transacoes', 'c1'));
+
+  // Guard: every other column did change, so a column left out of the update cannot go unnoticed.
+  const fixas = ['id', 'conta_id', 'pessoa', 'categoria_manual', 'observacao', 'criado_em', 'atualizado_em'];
+  assert.deepEqual(Object.keys(relida).filter((c) => relida[c] === primeira[c]).sort(), fixas.sort());
 });
 
 test("E01-REQ-09c INV-8: a pending transaction that posts under a new id loses the partner's edits (known gap INV-8, fixed by E04)", async () => {

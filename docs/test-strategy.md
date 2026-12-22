@@ -44,14 +44,14 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | E01-REQ-15 | No secrets | `test/varrer-segredos.test.js`: "E01-REQ-15: …" tests (tree, and a key added then removed in history); CI runs the same script on the tree and on the PR's commits |
 | E01-REQ-07a | Integer cents | `test/regras-dinheiro.test.js`: "E01-REQ-07a INV-1: …" (two tests) |
 | E01-REQ-07b | Bill payments | `test/regras-dinheiro.test.js`: "E01-REQ-07b INV-3: …" |
-| E01-REQ-07c | Own transfers | `test/regras-dinheiro.test.js`: "E01-REQ-07c INV-3: …" |
+| E01-REQ-07c | Own transfers, investment applications and redemptions | `test/regras-dinheiro.test.js`: "E01-REQ-07c INV-3: …" (two tests; the second classifies investments by `operationType` alone) |
 | E01-REQ-07d | Refunds | `test/regras-dinheiro.test.js`: "E01-REQ-07d INV-4: …" |
 | E01-REQ-07e | Yields | `test/regras-dinheiro.test.js`: "E01-REQ-07e INV-4: …" |
 | E01-REQ-07f | Incoming Pix into C6 defaults to income (the sender is not read yet) | `test/regras-dinheiro.test.js`: "E01-REQ-07f INV-17: …" |
 | E01-REQ-07g | INV-17 gap pinned | `test/regras-dinheiro.test.js`: the two "E01-REQ-07g INV-17: … (known gap INV-17, fixed by E04)" tests |
 | E01-REQ-08a | The sync only reads from Pluggy | `test/sync.test.js`: "E01-REQ-08a/b INV-7: …" (exact request sequence) and `somenteLeitura()` in every sync test; `test/api.test.js`: "E01-REQ-08 INV-7: …" (sync route and cron); `test/pluggy.test.js`: "E01-REQ-08a INV-7: …" |
 | E01-REQ-08b | Every request is `POST /auth` or `GET` | `somenteLeitura()` in `test/ajuda-pluggy.js`, called by every test in `test/sync.test.js` that reaches Pluggy (the no-item test asserts no request at all), by two tests in `test/pluggy.test.js` (non-2xx response, cursor repeat) and by "E01-REQ-08 INV-7: …" in `test/api.test.js` |
-| E01-REQ-09a/b | A sync keeps the partner's edits and updates Pluggy's columns | `test/sync.test.js`: "E01-REQ-09a/b INV-8: …" |
+| E01-REQ-09a/b | A sync keeps the partner's edits and updates Pluggy's columns | `test/sync.test.js`: "E01-REQ-09a/b INV-8: …"; "E01-REQ-09b INV-8: …" (a re-synced row equals a first sync of the same data, in every column that comes from Pluggy) |
 | E01-REQ-09c | Pending transaction posted under a new id | `test/sync.test.js`: "E01-REQ-09c INV-8: … (known gap INV-8, fixed by E04)" |
 | E01-REQ-10a | HTTP 500 on transactions keeps stored data | `test/sync.test.js`: "E01-REQ-10a/e INV-14: HTTP 500 on GET /v2/transactions …" |
 | E01-REQ-10b | HTTP 500 on page 2 keeps stored data | `test/sync.test.js`: "E01-REQ-10b/e INV-14: HTTP 500 on GET /v2/transactions?after=p1 …" |
@@ -63,16 +63,18 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | E01-REQ-12 | Under 5 minutes | `timeout-minutes: 5` on job `testes`; CI run log |
 | E01-REQ-13 | Strategy and traceability | This document |
 
+Two behaviors have no E01 requirement and are tested because E02 renames the sync code: an account with more transactions than one write batch (50) is stored whole, and every connected item is read, not only the first (`test/sync.test.js`: the two "Sync: …" tests).
+
 | Invariant | Proven by |
 | --- | --- |
 | INV-1 Integer cents | E01-REQ-07a tests; also "conta: saída negativa vira gasto…" and "cartão: compra positiva vira saída…" in `test/classificar.test.js` |
 | INV-3 Not spending | E01-REQ-07b and E01-REQ-07c tests; also "pagamento de fatura não é gasto (conta e cartão)" in `test/classificar.test.js` |
 | INV-4 Refunds and yields | E01-REQ-07d and E01-REQ-07e tests; also "cartão: estorno abate" and "rendimentos e transferência para mim mesmo ficam separados" |
 | INV-7 Read only | E01-REQ-08a/b tests; mutation-checked: a client `POST` to `/items/…` turns them red |
-| INV-8 Partner's edit wins | E01-REQ-09a/b test; one E01-REQ-09c known-gap test; mutation-checked: overwriting `observacao` or `visao` on sync turns it red |
+| INV-8 Partner's edit wins | E01-REQ-09a/b and E01-REQ-09b tests; one E01-REQ-09c known-gap test; mutation-checked: overwriting `observacao` or `visao` on sync, or leaving any Pluggy column out of the transaction update, turns them red |
 | INV-11 No session, no data | E01-REQ-11a and E01-REQ-11b tests; mutation-checked: a substring token match or a prefix host match, or a write route that skips authorization, turns them red |
 | INV-14 Never fake zeros | E01-REQ-10a to E01-REQ-10c tests (exact before/after snapshots, with a stored `PENDING` row, a later sync date and changed Pluggy data); "E01-REQ-10 INV-14: the pending clean-up stays inside …"; one E01-REQ-10d known-gap test; mutation-checked: zeroing balances, deleting a row, running the pending clean-up on failure, rewriting an account before `/accounts`, or dropping the clean-up's account or date filter turns them red |
-| INV-3, INV-4 in the monthly sums | `test/api.test.js`: "E01-REQ-07 INV-3 INV-4: monthly sums …" runs `/api/resumo` on the real query: income is `receita`, spending is `gasto` − `estorno`, yields, bill payments and own transfers stay out |
+| INV-3, INV-4 in the monthly sums | `test/api.test.js`: "E01-REQ-07 INV-3 INV-4: monthly sums …" runs `/api/resumo` on the real query: income is `receita`, spending is `gasto` − `estorno`, yields, bill payments and own transfers stay out; "… the previous month in /api/resumo …" proves the same for the previous month's spending, which a separate query computes |
 | INV-17 Partner deposits are income | E01-REQ-07f (passes today); two E01-REQ-07g known-gap tests: same-person deposit (`transferencia_interna`) and "Pagamento recebido" Pix into C6 (`pagamento_fatura`) |
 
 ## Known gaps

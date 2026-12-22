@@ -221,6 +221,23 @@ test('E01-REQ-07 INV-3 INV-4: monthly sums count income and spending minus refun
   assert.equal(janeiro.gastos_mes_anterior_centavos, 9900);
 });
 
+test('E01-REQ-07 INV-3 INV-4: the previous month in /api/resumo is spending minus refunds, nothing else', async () => {
+  const db = bancoComDados(); // October already holds one 70.00 purchase on the checking account
+  const outubro = (id, conta_id, valor_centavos, natureza) =>
+    inserir(db, 'transacoes', { id, conta_id, data: '2026-10-20', valor_centavos, natureza });
+  outubro('o1', 'cartao', 1500, 'estorno');
+  outubro('o2', 'corrente', 300000, 'receita');
+  outubro('o3', 'corrente', 120, 'rendimento');
+  outubro('o4', 'corrente', -20000, 'pagamento_fatura');
+  outubro('o5', 'corrente', -50000, 'transferencia_interna');
+
+  const todas = (await pedirJson(db, '/api/resumo?mes=2026-11')).corpo;
+  assert.equal(todas.gastos_mes_anterior_centavos, 7000 - 1500);
+  // The refund is on the card, which is outside the `casa` view.
+  const casa = (await pedirJson(db, '/api/resumo?mes=2026-11&visao=casa')).corpo;
+  assert.equal(casa.gastos_mes_anterior_centavos, 7000);
+});
+
 test('E01-REQ-11b: positive control, the read routes answer on localhost', async () => {
   const db = bancoComDados();
 
