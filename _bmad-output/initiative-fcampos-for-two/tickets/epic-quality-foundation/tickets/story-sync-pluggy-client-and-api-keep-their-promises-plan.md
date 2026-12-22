@@ -107,6 +107,15 @@ context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql,
 | 11 | Plan file uncommitted | false | reject | Mid-workflow frontmatter; committed with the built status. |
 | 12 | Known-gap text says Pluggy's account values move | low | patch | The failing fake serves the seed values; reworded to what the test proves. |
 
+**Pass 2 (owner review of PR #10):** medium 2, low 2; all patched. Each break the review describes was reproduced in `src/`, seen to turn tests red, and reverted.
+
+| # | Finding | Verdict | Route | Evidence / action |
+|---|---------|---------|-------|-------------------|
+| 1 | Failure tests seed no `PENDING` row, so a clean-up on failure goes unseen | medium | patch | Seed now holds one; the break turns 2 tests red. |
+| 2 | Same date and data in both syncs hide a rewrite | medium | patch | The failing sync runs a day later with changed data; the break turns 3 tests red. |
+| 3 | Clean-up scope (account, date window) untested | low | patch | New E01-REQ-10 scope test; dropping either filter turns tests red. |
+| 4 | Only one write route checked without access | low | patch | All five write routes refused in REQ-11a/11b; opening any one turns 2 tests red. |
+
 ## Design Notes
 
 The adapter keeps D1's lazy shape so `src/` runs unchanged:

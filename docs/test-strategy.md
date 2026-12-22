@@ -58,8 +58,8 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | E01-REQ-10c | HTTP 500 on `/auth` or `/accounts` keeps stored data | `test/sync.test.js`: the two "E01-REQ-10c/e INV-14: …" tests |
 | E01-REQ-10d | Empty successful response | `test/sync.test.js`: "E01-REQ-10d INV-14: … (known gap INV-14, fixed by E04)" |
 | E01-REQ-10e | A failed sync is recorded | Every "E01-REQ-10…/e" test checks the last `sincronizacoes` row (`ok = 0`, `erro` names the call and the status); `test/sync.test.js`: "E01-REQ-10e: a sync with no configured item …" |
-| E01-REQ-11a | With a token set, no token, no data | `test/api.test.js`: "E01-REQ-11a INV-11: …" (no header, wrong token, other scheme, raw token, lowercase scheme, from localhost too, on every data route and `POST /api/sincronizar`; a refused PATCH writes nothing and a refused sync calls no Pluggy; right token gets data) |
-| E01-REQ-11b | With no token set, only localhost | `test/api.test.js`: "E01-REQ-11b INV-11: …" (every data route and `POST /api/sincronizar` refused off localhost) and the two "E01-REQ-11b: positive control, …" tests (read and write routes on localhost) |
+| E01-REQ-11a | With a token set, no token, no data | `test/api.test.js`: "E01-REQ-11a INV-11: …" (no header, wrong token, other scheme, raw token, lowercase scheme, from localhost too, on every data route, every write route and `POST /api/sincronizar`; a refused write changes nothing and a refused sync calls no Pluggy; right token gets data) |
+| E01-REQ-11b | With no token set, only localhost | `test/api.test.js`: "E01-REQ-11b INV-11: …" (every data route, every write route and `POST /api/sincronizar` refused off localhost) and the two "E01-REQ-11b: positive control, …" tests (read and write routes on localhost) |
 | E01-REQ-12 | Under 5 minutes | `timeout-minutes: 5` on job `testes`; CI run log |
 | E01-REQ-13 | Strategy and traceability | This document |
 
@@ -70,8 +70,8 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 | INV-4 Refunds and yields | E01-REQ-07d and E01-REQ-07e tests; also "cartão: estorno abate" and "rendimentos e transferência para mim mesmo ficam separados" |
 | INV-7 Read only | E01-REQ-08a/b tests; mutation-checked: a client `POST` to `/items/…` turns them red |
 | INV-8 Partner's edit wins | E01-REQ-09a/b test; one E01-REQ-09c known-gap test; mutation-checked: overwriting `observacao` or `visao` on sync turns it red |
-| INV-11 No session, no data | E01-REQ-11a and E01-REQ-11b tests; mutation-checked: a substring token match or a prefix host match turns them red |
-| INV-14 Never fake zeros | E01-REQ-10a to E01-REQ-10c tests (exact before/after snapshots); one E01-REQ-10d known-gap test; mutation-checked: zeroing balances or deleting a row on failure turns them red |
+| INV-11 No session, no data | E01-REQ-11a and E01-REQ-11b tests; mutation-checked: a substring token match or a prefix host match, or a write route that skips authorization, turns them red |
+| INV-14 Never fake zeros | E01-REQ-10a to E01-REQ-10c tests (exact before/after snapshots, with a stored `PENDING` row, a later sync date and changed Pluggy data); "E01-REQ-10 INV-14: the pending clean-up stays inside …"; one E01-REQ-10d known-gap test; mutation-checked: zeroing balances, deleting a row, running the pending clean-up on failure, rewriting an account before `/accounts`, or dropping the clean-up's account or date filter turns them red |
 | INV-3, INV-4 in the monthly sums | `test/api.test.js`: "E01-REQ-07 INV-3 INV-4: monthly sums …" runs `/api/resumo` on the real query: income is `receita`, spending is `gasto` − `estorno`, yields, bill payments and own transfers stay out |
 | INV-17 Partner deposits are income | E01-REQ-07f (passes today); two E01-REQ-07g known-gap tests: same-person deposit (`transferencia_interna`) and "Pagamento recebido" Pix into C6 (`pagamento_fatura`) |
 
@@ -81,7 +81,7 @@ Tests use synthetic data only, built in the test files. They never read `.env`, 
 - **INV-17, second cause, fixed by E04.** The `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. The test "E01-REQ-07g INV-17: a Pix into C6 described "Pagamento recebido" becomes pagamento_fatura (known gap INV-17, fixed by E04)" asserts today's `pagamento_fatura`; E04 must flip it to `receita`.
 - **INV-8, fixed by E04.** When a pending transaction posts under a new id, the sync deletes the pending row (and the partner's edits on it) and inserts the posted one blank. "E01-REQ-09c INV-8: … (known gap INV-8, fixed by E04)" asserts today's behavior; E04 must flip it to carry the edits over.
 - **INV-14, fixed by E04.** A successful but empty transactions response is trusted: stored pending rows in the window are deleted. "E01-REQ-10d INV-14: … (known gap INV-14, fixed by E04)" asserts today's behavior; E04 must flip it to keep them.
-- **Accounts are written before transactions are read.** On a transactions failure the account row has already been rewritten (`atualizado_em` moves); E01-REQ-10a and E01-REQ-10b check its values are present and not zeroed, not that the row is byte-identical.
+- **Accounts are written before transactions are read.** On a transactions failure the account row has already been rewritten (`atualizado_em` moves); E01-REQ-10a and E01-REQ-10b check that it holds Pluggy's new balance and that nothing else in `contas` changed.
 - **A PR can still edit the workflow that judges it.** The private-path guard runs from the base branch, and changes to the check scripts, workflows or gitleaks config are flagged in the run, but the workflow file itself comes from the PR. This guards against accidental loosening, not a hostile PR; review flagged changes before merging.
 - **Secrets committed before this story.** The PR history scan covers new commits only. Rotate any key that was ever committed.
 
