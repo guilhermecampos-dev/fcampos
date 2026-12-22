@@ -3,7 +3,7 @@ title: 'Sync, Pluggy client and API keep their promises'
 type: feature
 ticket: '2'
 created: '2026-12-18'
-status: built
+status: done
 baseline_revision: '267c38092652a0362409f234bf4dd875574d74ec'
 route: full
 route_source: auto
