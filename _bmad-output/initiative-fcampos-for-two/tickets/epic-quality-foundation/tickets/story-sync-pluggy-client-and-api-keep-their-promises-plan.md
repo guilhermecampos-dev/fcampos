@@ -107,7 +107,7 @@ context: [src/pluggy.js, src/sync.js, src/index.js, migrations/0001_inicial.sql,
 | 11 | Plan file uncommitted | false | reject | Mid-workflow frontmatter; committed with the built status. |
 | 12 | Known-gap text says Pluggy's account values move | low | patch | The failing fake serves the seed values; reworded to what the test proves. |
 
-**Pass 2 (owner review of PR #10):** medium 2, low 2; all patched. Each break the review describes was reproduced in `src/`, seen to turn tests red, and reverted.
+**Pass 2 (review of PR #10, written by a separate agent session and published by the owner):** medium 2, low 2; all patched. Each break the review describes was reproduced in `src/`, seen to turn tests red, and reverted.
 
 | # | Finding | Verdict | Route | Evidence / action |
 |---|---------|---------|-------|-------------------|
