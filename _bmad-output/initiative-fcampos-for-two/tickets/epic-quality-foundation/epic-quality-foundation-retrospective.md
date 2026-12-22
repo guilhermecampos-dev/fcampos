@@ -8,7 +8,7 @@ headless: false
 
 # Retrospective: Quality foundation (E01)
 
-> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). The first remediation work is in [Build E01](#build-e01).
+> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). Action items are still proposals.
 
 ## Epic summary
 
@@ -28,7 +28,7 @@ Epic: [Quality foundation](epic-quality-foundation.md). It gave FCampos continuo
 
 ## Findings
 
-The owner accepted the epic with these findings open. Dispositions other than Build E01 remain proposals. "Break" means a deliberate fault put into a scratch copy of `src/` to see whether a test fails.
+The owner accepted the epic with these findings open. Dispositions remain proposals until the owner decides. "Break" means a deliberate fault put into a scratch copy of `src/` to see whether a test fails.
 
 ### Readiness for E04
 
@@ -43,7 +43,7 @@ The client stops without an error when `next` has no `after` cursor, when the cu
 
 ### Verification gaps
 
-**F4. High line coverage hides rules that no test checks.** *Fix now (actions A2, A4; the five breaks below go to [Build E01](#build-e01)).*
+**F4. High line coverage hides rules that no test checks.** *Fix now (actions A2, A4; the five breaks below are scoped in [Test gaps before E02](#test-gaps-before-e02)).*
 Line coverage is 100% on four files and 95.79% on `src/pluggy.js`, yet 24 of 43 breaks chosen by hand left the suite green.
 
 | File | Breaks | Caught | Missed |
@@ -120,22 +120,22 @@ Nothing to follow through on: no previous retrospective file exists. E01 is the 
 
 ## Action items
 
-The owner sent A4 to [Build E01](#build-e01). The others are still proposals. This retrospective changed no code, setting or ticket.
+All are proposals: the owner accepted the epic but has not decided on the actions. This retrospective changed no code, setting or ticket.
 
 | # | Action | Type | Owner | From |
 | --- | --- | --- | --- | --- |
 | A1 | Set `review = "auto"` in `_bmad/custom/bmad-build.toml`, so that plans on the full route get the thorough lenses | Process | Owner approves; agent applies | F6 |
 | A2 | For stories that add or change tests of an invariant, require deliberate breaks chosen by someone other than the builder, and record caught and missed breaks in the plan | Process | Sofia (PO) adds it to the story `Verify` lines | F4, F6 |
 | A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy | Spec reconciliation | Sofia (PO) | F1, F2, F3 |
-| A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Build E01](#build-e01) | Amelia (developer) | F4 |
+| A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Test gaps before E02](#test-gaps-before-e02) | Amelia (developer) | F4 |
 | A5 | Write in `AGENTS.md` when an agent may approve its own plan | Process | Owner decides the rule | F7 |
 | A6 | State in the PR or the strategy when a review was made by an agent, and choose the human senior QA for OKR-8 before release | Process | Owner | F8 |
 | A7 | Reconcile E01-REQ-04, E01-REQ-06 and E01-REQ-07f with what was built | Spec reconciliation | Sofia (PO) | F10 |
 | A8 | Create a story for a mutation-testing tool with a published score (OKR-6 Excellent); split from A4 because E02 does not need it | Remediation | Sofia (PO) writes; Amelia (developer) builds | F4 |
 
-## Build E01
+## Test gaps before E02
 
-The first remediation build from this retrospective, requested by the owner on 2026-12-22. Status: not started.
+Proposed scope for action A4. Status: not approved, not started.
 
 **Goal:** close the five missed breaks of F4 before E02 (English codebase). E02 renames all of `src/` and relies on this suite as its safety net.
 
@@ -181,9 +181,9 @@ One decision is proposed as a record. The other plan decisions are easy to rever
 - **OKR-6 (rules covered): Good.** Every file is above 95% lines, but Excellent also needs a mutation-testing score, which does not exist.
 - **OKR-8 (QA sign-off): not measured.** It is due at release. E01 delivered its part, the strategy with traceability.
 
-**Why open items remain:** F1, F2 and F3 wait for E04. F4 goes to [Build E01](#build-e01) and shows that coverage alone overstates how much is proven. None breaks a "Done when" criterion.
+**Why open items remain:** F1, F2 and F3 wait for E04. F4 is scoped in [Test gaps before E02](#test-gaps-before-e02) and shows that coverage alone overstates how much is proven. None breaks a "Done when" criterion.
 
-**Owner's decision:** accepted with open items, 2026-12-22. The owner sent the first remediation work to [Build E01](#build-e01). Still pending: the plan-approval rule (A5), the human senior QA (A6) and the `node:sqlite` decision record.
+**Owner's decision:** accepted with open items, 2026-12-22. Still pending: the action items, the plan-approval rule (A5), the human senior QA (A6) and the `node:sqlite` decision record.
 
 ## Open questions
 
