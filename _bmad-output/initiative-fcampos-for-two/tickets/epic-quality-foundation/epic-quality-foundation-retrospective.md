@@ -8,7 +8,7 @@ headless: false
 
 # Retrospective: Quality foundation (E01)
 
-> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). Action items are still proposals.
+> Status: final. The owner accepted the epic with open items on 2026-12-22 (see [Acceptance verdict](#acceptance-verdict)). The owner approved all action items the same day; none has started.
 
 ## Epic summary
 
@@ -28,7 +28,7 @@ Epic: [Quality foundation](epic-quality-foundation.md). It gave FCampos continuo
 
 ## Findings
 
-The owner accepted the epic with these findings open. Dispositions remain proposals until the owner decides. "Break" means a deliberate fault put into a scratch copy of `src/` to see whether a test fails.
+The owner accepted the epic with these findings open and approved the actions they lead to. "Break" means a deliberate fault put into a scratch copy of `src/` to see whether a test fails.
 
 ### Readiness for E04
 
@@ -120,7 +120,7 @@ Nothing to follow through on: no previous retrospective file exists. E01 is the 
 
 ## Action items
 
-All are proposals: the owner accepted the epic but has not decided on the actions. This retrospective changed no code, setting or ticket.
+The owner approved all eight on 2026-12-22. None has started: approval does not apply them. This retrospective changed no code, setting or ticket.
 
 | # | Action | Type | Owner | From |
 | --- | --- | --- | --- | --- |
@@ -128,14 +128,14 @@ All are proposals: the owner accepted the epic but has not decided on the action
 | A2 | For stories that add or change tests of an invariant, require deliberate breaks chosen by someone other than the builder, and record caught and missed breaks in the plan | Process | Sofia (PO) adds it to the story `Verify` lines | F4, F6 |
 | A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy | Spec reconciliation | Sofia (PO) | F1, F2, F3 |
 | A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Test gaps before E02](#test-gaps-before-e02) | Amelia (developer) | F4 |
-| A5 | Write in `AGENTS.md` when an agent may approve its own plan | Process | Owner decides the rule | F7 |
-| A6 | State in the PR or the strategy when a review was made by an agent, and choose the human senior QA for OKR-8 before release | Process | Owner | F8 |
+| A5 | Write the owner's rule in `AGENTS.md`: an agent may approve its own plan only when the plan's risk is low; medium-risk and high-risk plans wait for the owner | Process | Agent applies | F7 |
+| A6 | Document that agents wrote the reviews of PRs #6 and #10, and choose the human senior QA for OKR-8 before release | Process | Agent documents; owner chooses the person | F8 |
 | A7 | Reconcile E01-REQ-04, E01-REQ-06 and E01-REQ-07f with what was built | Spec reconciliation | Sofia (PO) | F10 |
 | A8 | Create a story for a mutation-testing tool with a published score (OKR-6 Excellent); split from A4 because E02 does not need it | Remediation | Sofia (PO) writes; Amelia (developer) builds | F4 |
 
 ## Test gaps before E02
 
-Proposed scope for action A4. Status: not approved, not started.
+Scope of action A4. Status: approved by the owner on 2026-12-22, not started.
 
 **Goal:** close the five missed breaks of F4 before E02 (English codebase). E02 renames all of `src/` and relies on this suite as its safety net.
 
@@ -159,9 +159,9 @@ Proposed scope for action A4. Status: not approved, not started.
 
 ## Decision records
 
-One decision is proposed as a record. The other plan decisions are easy to reverse.
+One decision was proposed as a record. The other plan decisions are easy to reverse.
 
-- **Test D1 with `node:sqlite` instead of an emulator.** Story 1.1 plan, Decision OQ-4; first used in `5b0a05f`. All integration tests depend on it, it raised the minimum Node version to 22.13, and it proves less than the real D1 would. The session log gives the reason: nothing to install or maintain. Owner's decision: pending. File: not written.
+- **Test D1 with `node:sqlite` instead of an emulator.** Story 1.1 plan, Decision OQ-4; first used in `5b0a05f`. All integration tests depend on it, it raised the minimum Node version to 22.13, and it proves less than the real D1 would. The session log gives the reason: nothing to install or maintain. Owner's decision: approved on 2026-12-22. File: [adr-test-d1-with-node-sqlite.md](../../../../docs/decisions/adr-test-d1-with-node-sqlite.md).
 
 ## Acceptance verdict
 
@@ -183,9 +183,9 @@ One decision is proposed as a record. The other plan decisions are easy to rever
 
 **Why open items remain:** F1, F2 and F3 wait for E04. F4 is scoped in [Test gaps before E02](#test-gaps-before-e02) and shows that coverage alone overstates how much is proven. None breaks a "Done when" criterion.
 
-**Owner's decision:** accepted with open items, 2026-12-22. Still pending: the action items, the plan-approval rule (A5), the human senior QA (A6) and the `node:sqlite` decision record.
+**Owner's decision:** accepted with open items, 2026-12-22. The owner also approved actions A1 to A8, the plan-approval rule (A5) and the `node:sqlite` decision record. Still pending: the choice of the human senior QA (A6), due before release.
 
 ## Open questions
 
-- May an agent approve its own plan when a story is `hitl: false` (A5)?
+- Who is the human senior QA for OKR-8 (A6)? Due before release.
 - Does Pluggy ever return a `next` link without a cursor, or a transaction without an amount? The answer sets the urgency of F2 and F3.
