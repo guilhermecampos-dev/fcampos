@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { criarD1 } from './ajuda-d1.js';
+import { criarD1, instantaneo } from './ajuda-d1.js';
 import { pluggyFalso, somenteLeitura } from './ajuda-pluggy.js';
 
 // The Worker's API against a local D1 (node:sqlite). Synthetic data only.
@@ -102,6 +102,30 @@ const ROTAS_COM_DADOS = [
   '/api/categorias',
 ];
 
+const ROTAS_DE_ESCRITA = [
+  ['PATCH', '/api/transacoes/t2', { pessoa: 'Intrusa' }],
+  ['PATCH', '/api/contas/corrente', { apelido: 'Intrusa' }],
+  ['PUT', '/api/cartoes/1234', { pessoa: 'Intrusa' }],
+  ['POST', '/api/assinaturas/ignorar', { servico: 'servico-novo' }],
+  ['POST', '/api/assinaturas/restaurar', { servico: 'servico-ignorado' }],
+];
+
+const tabelasDeEscrita = (db) => ({
+  transacoes: instantaneo(db, 'transacoes'),
+  contas: instantaneo(db, 'contas'),
+  cartoes: instantaneo(db, 'cartoes', 'final'),
+  ignoradas: instantaneo(db, 'assinaturas_ignoradas', 'servico'),
+});
+
+// A refused write changes nothing.
+async function assertEscritasRecusadas(db, opcoes, contexto) {
+  const antes = tabelasDeEscrita(db);
+  for (const [metodo, caminho, corpo] of ROTAS_DE_ESCRITA) {
+    await assertRecusado(await pedir(db, caminho, { ...opcoes, metodo, corpo }), `${contexto} ${metodo} ${caminho}`);
+  }
+  assert.deepEqual(tabelasDeEscrita(db), antes, contexto);
+}
+
 // A refused sync never reaches Pluggy.
 async function assertSincronizarRecusado(db, opcoes, contexto) {
   const antes = falsoGlobal.chamadas.length;
@@ -111,6 +135,7 @@ async function assertSincronizarRecusado(db, opcoes, contexto) {
 
 test('E01-REQ-11a INV-11: with a token set, a request without the right bearer token gets no data', async () => {
   const db = bancoComDados();
+  inserir(db, 'assinaturas_ignoradas', { servico: 'servico-ignorado', criado_em: '2026-11-01' });
   const env = { API_TOKEN: TOKEN };
   const semToken = [
     {},
@@ -125,12 +150,9 @@ test('E01-REQ-11a INV-11: with a token set, a request without the right bearer t
         await assertRecusado(await pedir(db, caminho, { host, headers, env }), `${host} ${caminho} ${JSON.stringify(headers)}`);
       }
       await assertSincronizarRecusado(db, { host, headers, env }, `${host} ${JSON.stringify(headers)}`);
-      // A refused write changes nothing.
-      const patch = await pedir(db, '/api/transacoes/t2', { host, headers, env, metodo: 'PATCH', corpo: { pessoa: 'Intrusa' } });
-      await assertRecusado(patch, `${host} PATCH`);
+      await assertEscritasRecusadas(db, { host, headers, env }, `${host} ${JSON.stringify(headers)}`);
     }
   }
-  assert.equal(db.sqlite.prepare("SELECT pessoa FROM transacoes WHERE id = 't2'").get().pessoa, null);
 
   // Positive control: the right token gets the data, from any host.
   const ok = await pedirJson(db, '/api/contas', { host: 'example.com', headers: { authorization: `Bearer ${TOKEN}` }, env });
@@ -140,11 +162,13 @@ test('E01-REQ-11a INV-11: with a token set, a request without the right bearer t
 
 test('E01-REQ-11b INV-11: with no token set, only localhost gets data', async () => {
   const db = bancoComDados();
+  inserir(db, 'assinaturas_ignoradas', { servico: 'servico-ignorado', criado_em: '2026-11-01' });
   for (const host of ['example.com', '192.168.0.10', 'localhost.example.com']) {
     for (const caminho of ROTAS_COM_DADOS) {
       await assertRecusado(await pedir(db, caminho, { host }), `${host} ${caminho}`);
     }
     await assertSincronizarRecusado(db, { host }, host);
+    await assertEscritasRecusadas(db, { host }, host);
   }
   for (const host of ['localhost', '127.0.0.1', '[::1]']) {
     const r = await pedirJson(db, '/api/contas', { host });
