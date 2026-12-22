@@ -56,7 +56,7 @@ const PAGINAS = {
 
 const falsoCompleto = (extra = {}) => pluggyFalso({ itens: [ITEM], contas: [CORRENTE, CARTAO], paginas: PAGINAS, ...extra });
 
-const sincronizarCom = (db, { fetchImpl }) =>
+const sincronizarCom = (db, { fetchImpl }, agora = AGORA) =>
   sincronizar(
     {
       DB: db,
@@ -64,7 +64,7 @@ const sincronizarCom = (db, { fetchImpl }) =>
       PLUGGY_CLIENT_SECRET: 'segredo-sintetico',
       PLUGGY_ITEM_IDS: ITEM.id,
     },
-    { fetchImpl, agora: AGORA },
+    { fetchImpl, agora },
   );
 
 // Partner edits go through the real API, on localhost (no API_TOKEN).
@@ -170,29 +170,49 @@ const FALHAS = [
   { id: 'E01-REQ-10c', chave: 'GET /accounts', erro: 'GET /accounts -> HTTP 500' },
 ];
 
-// Pluggy-owned values that must never be deleted or zeroed; `atualizado_em` may move.
-const valoresDasContas = (db) =>
-  instantaneo(db, 'contas').map(({ atualizado_em: _ignorado, ...resto }) => resto);
+// The seed holds a PENDING row, the only kind the sync ever deletes.
+const PAGINAS_COM_PENDENTE = {
+  ...PAGINAS,
+  [CORRENTE.id]: [[...PAGINAS[CORRENTE.id][0], tx('p1', CORRENTE, -30, { status: 'PENDING' })], PAGINAS[CORRENTE.id][1]],
+};
+
+// What Pluggy serves to the failing sync, a day later: every value changed and the pending row gone,
+// so any write or clean-up done before the failure shows in the snapshot.
+const DEPOIS = new Date('2026-12-11T15:00:00.000Z');
+const falsoMudado = (falhas) =>
+  pluggyFalso({
+    itens: [ITEM],
+    contas: [{ ...CORRENTE, balance: 777.77 }, { ...CARTAO, balance: 888.88 }],
+    paginas: {
+      [CORRENTE.id]: [[tx('t1', CORRENTE, -99.99), tx('t2', CORRENTE, 1)], [tx('t3', CORRENTE, -2)]],
+      [CARTAO.id]: [[tx('c1', CARTAO, 3)]],
+    },
+    falhas,
+  });
 
 for (const { id, chave, erro } of FALHAS) {
   test(`${id}/e INV-14: HTTP 500 on ${chave} keeps stored data and records the failure`, async () => {
     const db = criarD1();
-    assert.equal((await sincronizarCom(db, falsoCompleto())).ok, true);
+    assert.equal((await sincronizarCom(db, falsoCompleto({ paginas: PAGINAS_COM_PENDENTE }))).ok, true);
     const transacoesAntes = instantaneo(db, 'transacoes');
-    const contasAntes = valoresDasContas(db);
-    const contasExatasAntes = instantaneo(db, 'contas');
-    assert.ok(transacoesAntes.length > 0 && contasAntes.length > 0);
+    const contasAntes = instantaneo(db, 'contas');
+    assert.ok(transacoesAntes.some((t) => t.status === 'PENDING'));
+    assert.equal(contasAntes.length, 2);
 
-    const falso = falsoCompleto({ falhas: { [chave]: 500 } });
-    const r = await sincronizarCom(db, falso);
+    const falso = falsoMudado({ [chave]: 500 });
+    const r = await sincronizarCom(db, falso, DEPOIS);
     somenteLeitura(falso.chamadas);
 
     assert.equal(r.ok, false);
     assert.deepEqual(instantaneo(db, 'transacoes'), transacoesAntes);
-    assert.deepEqual(valoresDasContas(db), contasAntes);
-    if (chave === 'POST /auth' || chave === 'GET /accounts') {
-      assert.deepEqual(instantaneo(db, 'contas'), contasExatasAntes);
-    }
+    // The sync writes an account before reading its transactions, so when that read fails the
+    // account holds Pluggy's new balance. Nothing else may change.
+    const contasEsperadas = chave.startsWith('GET /v2/transactions')
+      ? contasAntes.map((c) =>
+          c.id === CORRENTE.id ? { ...c, saldo_centavos: 77777, atualizado_em: DEPOIS.toISOString() } : c,
+        )
+      : contasAntes;
+    assert.deepEqual(instantaneo(db, 'contas'), contasEsperadas);
 
     // E01-REQ-10e: the failure is recorded, naming the call and the status.
     const ultima = ultimaSincronizacao(db);
@@ -216,6 +236,30 @@ test('E01-REQ-10d INV-14: an empty successful response removes stored pending ro
   assert.equal(r.ok, true);
   assert.equal(r.removidasPendentes, 1);
   assert.deepEqual(instantaneo(db, 'transacoes').map((t) => t.id), ['t1']);
+});
+
+test('E01-REQ-10 INV-14: the pending clean-up stays inside the synced account and the re-read window', async () => {
+  const db = criarD1();
+  const pendente = (id, conta, extra) => tx(id, conta, -30, { status: 'PENDING', ...extra });
+  const antiga = pendente('p-antiga', CORRENTE, { date: '2026-08-01T15:00:00.000Z' });
+  await sincronizarCom(
+    db,
+    falsoCompleto({
+      paginas: {
+        [CORRENTE.id]: [[tx('t1', CORRENTE, -12.34), pendente('p-recente', CORRENTE), antiga]],
+        [CARTAO.id]: [[pendente('p-cartao', CARTAO)]],
+      },
+    }),
+  );
+  assert.equal(instantaneo(db, 'transacoes').length, 4);
+
+  // The next sync covers only the checking account, and re-reads 45 days: only `p-recente` is in scope.
+  const falso = pluggyFalso({ itens: [ITEM], contas: [CORRENTE], paginas: { [CORRENTE.id]: [[tx('t1', CORRENTE, -12.34)]] } });
+  const r = await sincronizarCom(db, falso);
+  somenteLeitura(falso.chamadas);
+
+  assert.equal(r.removidasPendentes, 1);
+  assert.deepEqual(instantaneo(db, 'transacoes').map((t) => t.id), ['p-antiga', 'p-cartao', 't1']);
 });
 
 test('E01-REQ-08 INV-7: an expired authorization skips the item without reading its accounts', async () => {
