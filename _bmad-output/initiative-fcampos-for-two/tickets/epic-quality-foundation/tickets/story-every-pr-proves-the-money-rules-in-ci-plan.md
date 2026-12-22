@@ -3,7 +3,7 @@ title: 'Every PR proves the money rules in CI'
 type: feature
 ticket: '1'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: 'bff5cfaa1e372b8e95e291456f352bdb10a7cae1'
 route: full
 route_source: auto
