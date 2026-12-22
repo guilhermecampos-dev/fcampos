@@ -9,6 +9,8 @@ import { pluggyFalso, somenteLeitura, rotas } from './ajuda-pluggy.js';
 // INV-7 Read only, INV-8 Partner's edit wins, INV-14 Never fake zeros.
 
 const AGORA = new Date('2026-12-10T15:00:00.000Z');
+// A later sync.
+const DEPOIS = new Date('2026-12-11T15:00:00.000Z');
 
 const ITEM = {
   id: 'item-sintetico',
@@ -178,8 +180,10 @@ test("E01-REQ-09a/b INV-8: a sync keeps the partner's edits and updates Pluggy's
 
 test("E01-REQ-09b INV-8: a re-sync rewrites every column that comes from Pluggy, natureza included", async () => {
   const antes = tx('c1', CARTAO, 89.9, { category: 'Shopping', categoryId: '08000000' });
-  // The same transaction id, later reported as a refund, with every other field changed too.
+  // The same transaction id, later reported as a refund, with every other field changed too,
+  // the account included.
   const depois = tx('c1', CARTAO, -45.5, {
+    accountId: CORRENTE.id,
     date: '2026-12-06T15:00:00.000Z',
     description: 'Devolucao sintetica',
     status: 'PENDING',
@@ -195,23 +199,25 @@ test("E01-REQ-09b INV-8: a re-sync rewrites every column that comes from Pluggy,
       purchaseDate: '2026-11-06T15:00:00.000Z',
     },
   });
-  const servir = (t) => pluggyFalso({ itens: [ITEM], contas: [CARTAO], paginas: { [CARTAO.id]: [[t]] } });
+  const sincronizarUma = async (db, t, agora) => {
+    const falso = pluggyFalso({ itens: [ITEM], contas: [CORRENTE, CARTAO], paginas: { [CARTAO.id]: [[t]] } });
+    assert.equal((await sincronizarCom(db, falso, agora)).ok, true);
+    somenteLeitura(falso.chamadas);
+    return linha(db, 'transacoes', 'c1');
+  };
 
   const db = criarD1();
-  await sincronizarCom(db, servir(antes));
-  const primeira = linha(db, 'transacoes', 'c1');
+  const primeira = await sincronizarUma(db, antes, AGORA);
   assert.equal(primeira.natureza, 'gasto');
-  await sincronizarCom(db, servir(depois));
-  const relida = linha(db, 'transacoes', 'c1');
+  const relida = await sincronizarUma(db, depois, DEPOIS);
   assert.equal(relida.natureza, 'estorno');
 
-  // The re-read row equals the one a first sync of the same data writes.
-  const limpo = criarD1();
-  await sincronizarCom(limpo, servir(depois));
-  assert.deepEqual(relida, linha(limpo, 'transacoes', 'c1'));
+  // Apart from its creation time, the re-read row equals the one a first sync of the same data writes.
+  const nova = await sincronizarUma(criarD1(), depois, DEPOIS);
+  assert.deepEqual({ ...relida }, { ...nova, criado_em: AGORA.toISOString() });
 
   // Guard: every other column did change, so a column left out of the update cannot go unnoticed.
-  const fixas = ['id', 'conta_id', 'pessoa', 'categoria_manual', 'observacao', 'criado_em', 'atualizado_em'];
+  const fixas = ['id', 'pessoa', 'categoria_manual', 'observacao', 'criado_em'];
   assert.deepEqual(Object.keys(relida).filter((c) => relida[c] === primeira[c]).sort(), fixas.sort());
 });
 
@@ -252,7 +258,6 @@ const PAGINAS_COM_PENDENTE = {
 
 // What Pluggy serves to the failing sync, a day later: every value changed and the pending row gone,
 // so any write or clean-up done before the failure shows in the snapshot.
-const DEPOIS = new Date('2026-12-11T15:00:00.000Z');
 const falsoMudado = (falhas) =>
   pluggyFalso({
     itens: [ITEM],

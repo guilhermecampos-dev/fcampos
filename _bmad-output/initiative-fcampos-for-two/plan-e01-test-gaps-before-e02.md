@@ -3,14 +3,14 @@ title: 'E01 action A4: close the five test gaps before E02'
 type: chore
 ticket: ''
 created: '2026-12-22'
-status: in-progress
+status: built
 baseline_revision: 'd46fd4f511292f84affcea247610fd899e99c7d8'
 route: oneshot
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: [docs/test-strategy.md]
 ---
@@ -27,9 +27,9 @@ context: [docs/test-strategy.md]
 
 ## Implementation Notes
 
-- **Route and risk:** the short route, because the change is under 100 lines of tests. Risk is low: nothing in the app's behavior changes. The owner approved action A4 and its start on 2026-12-22.
+- **Route and risk:** the short route, because the estimate was under 100 added lines of tests (the result is 108, in three files). Risk is low: nothing in the app's behavior changes. The owner approved action A4 and its start on 2026-12-22.
 - **Tests added:** three in `test/sync.test.js`, one in `test/regras-dinheiro.test.js`, one in `test/api.test.js`. The helper `sincronizarCom` gained an optional list of item IDs.
-- **Fault 2 is covered for every column, not only `natureza`:** the test compares the re-synced row with a first sync of the same data. A guard asserts that every Pluggy column changed, so a new column cannot be left out unnoticed.
+- **Fault 2 is covered for every column, not only `natureza`:** the test compares the re-synced row with a first sync of the same data. A guard asserts that every updated column changed, `conta_id` and `atualizado_em` included, so a new column cannot be left out unnoticed.
 - **Result of the faults (2026-12-22),** each applied on its own to a scratch copy, with the tests before and after this change:
 
 | # | Fault | Tests before | Tests after |
@@ -42,13 +42,21 @@ context: [docs/test-strategy.md]
 | extra | Drop the last, partial batch | green | red |
 | extra | Remove only one of the two operation types (2 faults) | green | red |
 | extra | Ignore refunds in the previous month | green | red |
-| extra | Drop any other column from the update (16 faults) | 14 green, 2 red | red |
+| extra | Drop any other column from the update (18 faults) | 16 green, 2 red | red |
 
-The builder ran all 25 faults and chose the 20 extra ones. Faults 1 to 5 come from the retrospective.
+The builder ran all 27 faults. Faults 1 to 5 come from the retrospective, the reviewer pointed out `conta_id` and `atualizado_em`, and the builder chose the other 20.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1, 2026-12-22: one independent reviewer (an agent that did not write the tests), by inspection only. Verdicts: 1 medium, 2 low, 0 false.
+
+| Finding | Verdict | Route | Evidence and action |
+| --- | --- | --- | --- |
+| The re-sync test does not cover `conta_id`, while the docs say every Pluggy column is covered; `atualizado_em` is also undetected | medium | patch | Confirmed: dropping either column from the update left the suite green. The re-read transaction now moves to another account on a later date; both faults turn the test red |
+| The re-sync test never calls `somenteLeitura()`, so rows E01-REQ-08a and E01-REQ-08b of the strategy are false | low | patch | Confirmed: the fakes were discarded. Each of its syncs now checks its requests |
+| The plan gives "under 100 lines" as the size, and the tests added 102 | low | patch | Confirmed with `git diff --numstat`. The note now separates the estimate from the result |
 
 ## Verification
 
