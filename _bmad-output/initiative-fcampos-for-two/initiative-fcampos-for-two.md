@@ -101,3 +101,4 @@ Every epic inherits these. Each one becomes at least one automated test.
 - Open question: OQ-1 to OQ-10 stay as listed in the PRD's Deferred decisions and risks, each with its owner.
 - Decision: 2026-12-08 — epic split adopted verbatim from the PRD Epic map (E01–E08), approved by the owner on 2026-12-07.
 - Decision: 2026-12-08 — INV-8 and INV-17 wording clarified after the PR #2 review, in step with PRD 1.5.1.
+- Decision: 2026-12-22 — every story that adds or changes tests of an invariant carries the deliberate-break rule in its `Verify` line: someone other than the builder chooses the breaks, and the plan records which were caught and missed. Text to copy: [test strategy, Deliberate breaks](../../docs/test-strategy.md#deliberate-breaks). Source: E01 retrospective, action A2.

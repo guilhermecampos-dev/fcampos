@@ -38,3 +38,4 @@ Journeys UJ-1 to UJ-4 pass end-to-end in CI on phone and desktop sizes, and both
 ## Notes
 
 - Decision: 2026-12-08 — E08 proves INV-2 (One rule set) across screens, alerts, reports and exports; E01 left it out because today there is one classifier and one consumer. Source: E01 epic Notes.
+- Decision: 2026-12-22 — stories that test INV-2 carry the deliberate-break rule in their `Verify` line ([test strategy](../../../../docs/test-strategy.md#deliberate-breaks)).

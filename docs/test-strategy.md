@@ -29,6 +29,14 @@ Line coverage is measured on the files listed in `ESCOPO` in `scripts/cobertura.
 
 Tests use synthetic data only, built in the test files. They never read `.env`, `.dev.vars`, `data/` or `.wrangler/`; the private-path guard fails CI if a test source names one of those paths. The E01-REQ-15 sample key is assembled at test time in a temporary directory and never committed.
 
+## Deliberate breaks
+
+Line coverage shows that a line ran, not that a test would notice it going wrong: in E01, 24 of 43 deliberate breaks left a suite with over 95% line coverage green. Every story that adds or changes tests of an invariant therefore carries this line in its `Verify`:
+
+> Someone other than the builder (a person or a separate agent session) chooses deliberate breaks of each invariant touched. Each break, applied on its own to a scratch copy of `src/`, turns at least one test red. The plan records every break as caught or missed, and a missed break is fixed or accepted with a reason.
+
+The builder may add breaks of its own, but they do not replace the independent ones. This is not a mutation-testing score; that needs a tool (retrospective action A8).
+
 ## Traceability
 
 | ID | Requirement | Proven by |
@@ -79,10 +87,11 @@ Three behaviors have no E01 requirement and are tested because E02 renames the s
 
 ## Known gaps
 
-- **INV-17, fixed by E04.** Today `natureza()` treats any transfer Pluggy tags as same-person (category `04000000`) as `transferencia_interna`, so a deposit from the owner's own Inter or BRB account into C6 counts as neither income nor spending. The test "E01-REQ-07g INV-17: … (known gap INV-17, fixed by E04)" asserts today's wrong value; E04's fix turns it red, and E04 must then flip its expectation to `receita`. The test differs from E01-REQ-07c (XP to C6, both connected) only by the origin, so E04 must key its rule on the money coming from an account outside FCampos, not on the destination being C6.
+- **INV-17, fixed by E04.** Today `natureza()` treats any transfer Pluggy tags as same-person (category `04000000`) as `transferencia_interna`, so a deposit from the owner's own Inter or BRB account into C6 counts as neither income nor spending. The test "E01-REQ-07g INV-17: … (known gap INV-17, fixed by E04)" asserts today's wrong value. E04's fix may not turn it red: the test does not pass the household accounts that E04's rule needs, so E04 must update the test to pass them and flip its expectation to `receita`. The test differs from E01-REQ-07c (XP to C6, both connected) only by the origin, so E04 must key its rule on the money coming from an account outside FCampos, not on the destination being C6.
 - **INV-17, second cause, fixed by E04.** The `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. The test "E01-REQ-07g INV-17: a Pix into C6 described "Pagamento recebido" becomes pagamento_fatura (known gap INV-17, fixed by E04)" asserts today's `pagamento_fatura`; E04 must flip it to `receita`.
 - **INV-8, fixed by E04.** When a pending transaction posts under a new id, the sync deletes the pending row (and the partner's edits on it) and inserts the posted one blank. "E01-REQ-09c INV-8: … (known gap INV-8, fixed by E04)" asserts today's behavior; E04 must flip it to carry the edits over.
 - **INV-14, fixed by E04.** A successful but empty transactions response is trusted: stored pending rows in the window are deleted. "E01-REQ-10d INV-14: … (known gap INV-14, fixed by E04)" asserts today's behavior; E04 must flip it to keep them.
+- **INV-14, not pinned yet, fixed by E04.** Three more paths lose stored data, and no test covers the loss: an incomplete transaction list is trusted as complete and stored pending rows are deleted; a transaction without an amount is stored as `0`, also over a correct amount; an account without a balance replaces the stored balance with `null`. E04 pins each one before fixing it (E04 epic, Notes).
 - **Accounts are written before transactions are read.** On a transactions failure the account row has already been rewritten (`atualizado_em` moves); E01-REQ-10a and E01-REQ-10b check that it holds Pluggy's new balance and that nothing else in `contas` changed.
 - **A PR can still edit the workflow that judges it.** The private-path guard runs from the base branch, and changes to the check scripts, workflows or gitleaks config are flagged in the run, but the workflow file itself comes from the PR. This guards against accidental loosening, not a hostile PR; review flagged changes before merging.
 - **Secrets committed before this story.** The PR history scan covers new commits only. Rotate any key that was ever committed.
@@ -90,7 +99,11 @@ Three behaviors have no E01 requirement and are tested because E02 renames the s
 ## OKRs
 
 - **OKR-6** is measured by the CI run: the coverage summary in each job (baseline before this story not measured; after story 2 every file in scope is at or above 95% lines; Passable is 70%, the enforced floor) and the job's run time under the 5-minute timeout.
-- **OKR-8** is measured outside CI, by the two QA reviews at release.
+- **OKR-8** is measured outside CI, by the two QA reviews at release: one by a human senior QA, still to be chosen by the owner, and one by the BMad agents. Neither has been held.
+
+### Who wrote the pull request reviews
+
+Of PRs #1 to #11, five have a review: #2, #3, #6, #10 and #11. AI agent sessions (Claude) wrote all five at the owner's request. GitHub shows them under the owner's account, and only the one on PR #11 says so in its text. None counts as the human review of OKR-8.
 
 ## How to run
 
