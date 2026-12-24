@@ -70,6 +70,15 @@ test('E01-REQ-07c INV-3: a transfer between own connected accounts is neither sp
   assert.deepEqual([saida.valor_centavos, entrada.valor_centavos], [-50000, 50000]);
 });
 
+test('E01-REQ-07c INV-3: investment applications and redemptions are internal by operationType alone', () => {
+  // No categoryId, and a description no other rule matches: only operationType can decide.
+  const aplicacao = classificar(tx({ amount: -300, description: 'CDB Sintetico', operationType: 'APLICACAO_FINANCEIRA' }), CONTA);
+  const resgate = classificar(tx({ amount: 310.5, description: 'CDB Sintetico', operationType: 'RESGATE_APLIC_FINANCEIRA' }), CONTA);
+  assert.equal(aplicacao.natureza, 'transferencia_interna');
+  assert.equal(resgate.natureza, 'transferencia_interna');
+  assert.deepEqual([aplicacao.valor_centavos, resgate.valor_centavos], [-30000, 31050]);
+});
+
 test('E01-REQ-07d INV-4: a card refund (estorno) is positive and reduces spending', () => {
   const compra = classificar(tx({ amount: 50, description: 'Loja', categoryId: '08000000' }), CARTAO);
   const estorno = classificar(tx({ amount: -20, description: 'ESTORNO Loja', operationType: 'ESTORNO', categoryId: '08000000' }), CARTAO);
