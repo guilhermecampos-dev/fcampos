@@ -178,7 +178,10 @@ test("E01-REQ-09a/b INV-8: a sync keeps the partner's edits and updates Pluggy's
   assert.equal(conta.saldo_centavos, 99999);
 });
 
-test("E01-REQ-09b INV-8: a re-sync rewrites every column that comes from Pluggy, natureza included", async () => {
+// Columns whose value is the same in both rows, sorted.
+const iguais = (a, b) => Object.keys(a).filter((c) => a[c] === b[c]).sort();
+
+test('E01-REQ-09b INV-8: a re-sync rewrites every transaction column that comes from Pluggy, natureza included', async () => {
   const antes = tx('c1', CARTAO, 89.9, { category: 'Shopping', categoryId: '08000000' });
   // The same transaction id, later reported as a refund, with every other field changed too,
   // the account included.
@@ -217,8 +220,48 @@ test("E01-REQ-09b INV-8: a re-sync rewrites every column that comes from Pluggy,
   assert.deepEqual({ ...relida }, { ...nova, criado_em: AGORA.toISOString() });
 
   // Guard: every other column did change, so a column left out of the update cannot go unnoticed.
-  const fixas = ['id', 'pessoa', 'categoria_manual', 'observacao', 'criado_em'];
-  assert.deepEqual(Object.keys(relida).filter((c) => relida[c] === primeira[c]).sort(), fixas.sort());
+  assert.deepEqual(iguais(relida, primeira), ['categoria_manual', 'criado_em', 'id', 'observacao', 'pessoa']);
+});
+
+test('E01-REQ-09b INV-8: a re-sync rewrites every account and item column that comes from Pluggy', async () => {
+  // The bank was reconnected: the account keeps its id under a new item, and every other field changed.
+  const itemDepois = {
+    ...ITEM,
+    connector: { name: 'Banco Renomeado' },
+    status: 'OUTDATED',
+    executionStatus: 'PARTIAL_SUCCESS',
+    error: { code: 'ERRO_SINTETICO' },
+    lastUpdatedAt: '2026-12-11T12:00:00.000Z',
+    consentExpiresAt: '2028-01-10T12:00:00.000Z',
+  };
+  const itemNovo = { ...ITEM, id: 'item-reconectado' };
+  const contaDepois = {
+    id: CORRENTE.id,
+    itemId: itemNovo.id,
+    type: 'CREDIT',
+    subtype: 'CREDIT_CARD',
+    name: 'Conta Renomeada',
+    number: '0002',
+    balance: 10.5,
+    creditData: { creditLimit: 800, availableCreditLimit: 789.5, balanceDueDate: '2027-01-20' },
+  };
+  const sincronizarTudo = async (db, itens, conta, agora) => {
+    const falso = pluggyFalso({ itens, contas: [conta] });
+    assert.equal((await sincronizarCom(db, falso, agora, itens.map((i) => i.id).join(','))).ok, true);
+    somenteLeitura(falso.chamadas);
+    return { item: linha(db, 'itens', ITEM.id), conta: linha(db, 'contas', CORRENTE.id) };
+  };
+
+  const db = criarD1();
+  const primeira = await sincronizarTudo(db, [ITEM], CORRENTE, AGORA);
+  const relida = await sincronizarTudo(db, [itemDepois, itemNovo], contaDepois, DEPOIS);
+
+  // The re-read rows equal the ones a first sync of the same data writes.
+  assert.deepEqual(relida, await sincronizarTudo(criarD1(), [itemDepois, itemNovo], contaDepois, DEPOIS));
+
+  // Guard: every other column did change, so a column left out of either update cannot go unnoticed.
+  assert.deepEqual(iguais(relida.item, primeira.item), ['id']);
+  assert.deepEqual(iguais(relida.conta, primeira.conta), ['apelido', 'id', 'visao']);
 });
 
 test("E01-REQ-09c INV-8: a pending transaction that posts under a new id loses the partner's edits (known gap INV-8, fixed by E04)", async () => {
@@ -351,6 +394,20 @@ test('E01-REQ-08 INV-7: an expired authorization skips the item without reading 
   assert.ok(r.itens[0].aviso);
   assert.deepEqual(rotas(falso.chamadas), ['POST /auth', `GET /items/${ITEM.id}`]);
   somenteLeitura(falso.chamadas);
+});
+
+test('Sync: an expired item does not stop the items after it', async () => {
+  const db = criarD1();
+  const vencido = { ...ITEM, id: 'item-vencido', error: { code: 'USER_AUTHORIZATION_EXPIRED' } };
+  const contaVencida = { ...CARTAO, itemId: vencido.id };
+  const falso = pluggyFalso({ itens: [vencido, ITEM], contas: [contaVencida, CORRENTE], paginas: PAGINAS });
+  const r = await sincronizarCom(db, falso, AGORA, `${vencido.id},${ITEM.id}`);
+  somenteLeitura(falso.chamadas);
+
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.itens.map((i) => Boolean(i.aviso)), [true, false]);
+  assert.deepEqual(instantaneo(db, 'contas').map((c) => c.id), [CORRENTE.id]);
+  assert.deepEqual(instantaneo(db, 'transacoes').map((t) => t.id), ['t1', 't2', 't3']);
 });
 
 test('E01-REQ-10e: a sync with no configured item records the failure without calling Pluggy', async () => {
