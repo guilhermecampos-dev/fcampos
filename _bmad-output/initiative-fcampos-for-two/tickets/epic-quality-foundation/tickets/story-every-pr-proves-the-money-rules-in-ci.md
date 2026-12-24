@@ -25,17 +25,17 @@ GitHub Actions runs the test suite with coverage on every pull request to `devel
 - **E01-REQ-02 — Red check:** IF any test fails, THEN the CI workflow shall report a failed check on the pull request.
 - **E01-REQ-14 — Red blocks merge:** The branch protection of `develop` and `main` shall require the CI check to pass before a merge.
 - **E01-REQ-03 (OKR-6) — Coverage reported:** WHEN the suite finishes in CI, the CI workflow shall publish the line coverage of the business-rule files on the pull request.
-- **E01-REQ-04 (OKR-6) — Coverage floor:** IF line coverage of the business-rule files in the coverage scope is below 70%, THEN the CI workflow shall report a failed check.
+- **E01-REQ-04 (OKR-6) — Coverage floor:** IF line coverage of any file in the coverage scope is below 70%, or a file in the scope is missing from the coverage report, THEN the CI workflow shall report a failed check.
 - **E01-REQ-05a — Synthetic fixtures:** The test suite shall read only synthetic fixtures stored in the repository.
 - **E01-REQ-05b — No private reads:** IF a test uses a path equal to `.env` or `.dev.vars`, or starting with `data/` or `.wrangler/`, THEN CI shall fail the check.
-- **E01-REQ-06 — No private files:** IF a pull request adds, modifies, or renames to or from `.env`, `.dev.vars`, or paths under `data/` or `.wrangler/`, THEN CI shall fail the check.
+- **E01-REQ-06 — No private files:** IF any commit of a pull request adds, modifies, or renames to or from a `.env*` or `.dev.vars*` file at any depth (except `*.example`), or a path under `data/` or `.wrangler/`, THEN CI shall fail the check.
 - **E01-REQ-15 — No secrets:** IF the secret scanner, run in the same mode as its test, finds a credential in the pull request, THEN CI shall fail the check.
 - **E01-REQ-07a — Integer cents (INV-1):** The test suite shall verify that classification converts Pluggy decimal amounts to integer cents without rounding error.
 - **E01-REQ-07b — Bill payments (INV-3):** The test suite shall verify that a bill payment (fatura) counts as neither spending nor income on a checking account and on a card.
 - **E01-REQ-07c — Own transfers (INV-3):** The test suite shall verify that a transfer between two connected accounts counts as neither spending nor income.
 - **E01-REQ-07d — Refunds (INV-4):** The test suite shall verify that a refund (estorno) reduces spending.
 - **E01-REQ-07e — Yields (INV-4):** The test suite shall verify that yields (rendimentos) stay out of income.
-- **E01-REQ-07f — Deposit from the other partner (INV-17):** The test suite shall verify that a Pix into C6 from the other partner's CPF counts as income.
+- **E01-REQ-07f — Incoming Pix is income by default (INV-17):** The test suite shall verify that an incoming Pix into C6 with no special category counts as income. Classification does not read the sender yet; E04 adds the sender rule.
 - **E01-REQ-07g — INV-17 gap pinned:** The test suite shall assert today's result for a same-person deposit into C6 in a test named "known gap INV-17, fixed by E04".
 - **E01-REQ-12 (OKR-6) — Suite under 5 minutes:** IF the CI test job runs longer than 5 minutes, THEN the CI workflow shall stop it and report a failed check.
 - **E01-REQ-13 (OKR-8) — Strategy and traceability:** The repository shall hold a test strategy that maps each requirement ID above and INV-1, INV-3, INV-4 and INV-17 to tests.
@@ -75,6 +75,7 @@ Verify: Open a throwaway PR with a deliberately failing money-rule test: the che
 - Open question: OQ-4 test stack (runner, coverage tool such as c8 or Node's built-in coverage, secret scanner, local database for story 2) — the builder proposes; the owner approves before CI work starts. Node's built-in coverage thresholds need Node 22.8 or later, while `engines` allows 20.12. The decision also names the scanner mode (for example a directory scan of the checked-out tree), and CI and the E01-REQ-15 test run that exact command.
 - Decision: 2026-12-08 — today's classification breaks INV-17 for a same-person deposit; this story pins today's value in a known-gap test, so E04's fix turns it red and forces the update (see the epic Notes).
 - Decision: 2026-12-08 — the owner applies the branch-protection setting (E01-REQ-14) or approves the builder applying it.
+- Decision: 2026-12-22 — E01-REQ-04, E01-REQ-06 and E01-REQ-07f reworded after the build to state what was built (epic retrospective, F10 and action A7). The first two were built stricter than written; 07f was built weaker, because the sender is not read.
 - Assumption: E01-REQ-07f passes on today's code; if it fails, the builder pins it as a second known gap for E04 instead of changing behavior.
 - Decision: 2026-12-08 — the private-path guard matches whole paths, not substrings: `.env.example` and paths such as `test/fixtures/data/` stay allowed, and the guard's own fixture file is exempt by name.
 - Decision: 2026-12-10 — the guard ignores deletions, so a pull request that removes private data committed by mistake can still merge. Deleting does not erase the data from Git history: the owner must also rewrite history and rotate any leaked credential.

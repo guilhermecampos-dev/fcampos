@@ -120,22 +120,22 @@ Nothing to follow through on: no previous retrospective file exists. E01 is the 
 
 ## Action items
 
-The owner approved all eight on 2026-12-22. Approval does not apply them: only A4 has started, in its own [build plan](../../plan-e01-test-gaps-before-e02.md). This retrospective changed no code or setting. Its only ticket change is one line in the [E04 Notes](../epic-accounts-and-balances/epic-accounts-and-balances.md#notes) that points to F1, F2, F3 and A3, so that the builder of E04 finds them before A3 is done.
+The owner approved all eight on 2026-12-22. The Status column says where each one stands. The findings above describe the state on 2026-12-22, before the actions.
 
-| # | Action | Type | Owner | From |
-| --- | --- | --- | --- | --- |
-| A1 | Set `review = "auto"` in `_bmad/custom/bmad-build.toml`, so that plans on the full route get the thorough lenses | Process | Owner approves; agent applies | F6 |
-| A2 | For stories that add or change tests of an invariant, require deliberate breaks chosen by someone other than the builder, and record caught and missed breaks in the plan | Process | Sofia (PO) adds it to the story `Verify` lines | F4, F6 |
-| A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy; complete the sender's branch and account number in the 07c and 07g test data, which today has only the bank code (`routingNumber`), and define the result when a Pix arrives without them | Spec reconciliation | Sofia (PO) | F1, F2, F3 |
-| A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Test gaps before E02](#test-gaps-before-e02) | Amelia (developer) | F4 |
-| A5 | Write the owner's rule in `AGENTS.md`: an agent may approve its own plan only when the plan's risk is low; medium-risk and high-risk plans wait for the owner | Process | Agent applies | F7 |
-| A6 | Document that agents wrote the reviews of PRs #2, #3, #6, #10 and #11, and choose the human senior QA for OKR-8 before release | Process | Agent documents; owner chooses the person | F8 |
-| A7 | Reconcile E01-REQ-04, E01-REQ-06 and E01-REQ-07f with what was built | Spec reconciliation | Sofia (PO) | F10 |
-| A8 | Create a story for a mutation-testing tool with a published score (OKR-6 Excellent); split from A4 because E02 does not need it | Remediation | Sofia (PO) writes; Amelia (developer) builds | F4 |
+| # | Action | Type | Owner | From | Status |
+| --- | --- | --- | --- | --- | --- |
+| A1 | Set `review = "auto"` in `_bmad/custom/bmad-build.toml`, so that plans on the full route get the thorough lenses | Process | Owner approves; agent applies | F6 | Done 2026-12-24: the rendered workflow gives the full route the four thorough lenses and the short route the quick one |
+| A2 | For stories that add or change tests of an invariant, require deliberate breaks chosen by someone other than the builder, and record caught and missed breaks in the plan | Process | Sofia (PO) adds it to the story `Verify` lines | F4, F6 | Done 2026-12-24 as a standing rule: [test strategy](../../../../docs/test-strategy.md#deliberate-breaks), the initiative Notes, and the E04 and E08 Notes. The stories do not exist yet, so Sofia copies it into each `Verify` line when she writes them |
+| A3 | Add to E04: update the INV-17 test to pass household accounts; pin the incomplete-list, missing-amount and missing-balance cases before fixing them; correct the "turns it red" text in the strategy; complete the sender's branch and account number in the 07c and 07g test data, which today has only the bank code (`routingNumber`), and define the result when a Pix arrives without them | Spec reconciliation | Sofia (PO) | F1, F2, F3 | Done 2026-12-24: [E04](../epic-accounts-and-balances/epic-accounts-and-balances.md#notes) and the strategy. E04 changes the tests. The result for a Pix without sender data is an open question there, for the owner |
+| A4 | Close the five missed breaks listed in F4, before E02 starts | Remediation, [Test gaps before E02](#test-gaps-before-e02) | Amelia (developer) | F4 | Done 2026-12-24: [PR #12](https://github.com/guilhermecampos-dev/fcampos/pull/12), merge `f24796a` |
+| A5 | Write the owner's rule in `AGENTS.md`: an agent may approve its own plan only when the plan's risk is low; medium-risk and high-risk plans wait for the owner | Process | Agent applies | F7 | Done 2026-12-24: `AGENTS.md`, Policy |
+| A6 | Document that agents wrote the reviews of PRs #2, #3, #6, #10 and #11, and choose the human senior QA for OKR-8 before release | Process | Agent documents; owner chooses the person | F8 | Documented 2026-12-24 for PRs #1 to #11 ([test strategy](../../../../docs/test-strategy.md#who-wrote-the-pull-request-reviews)). Open: the owner chooses the human senior QA before release |
+| A7 | Reconcile E01-REQ-04, E01-REQ-06 and E01-REQ-07f with what was built | Spec reconciliation | Sofia (PO) | F10 | Done 2026-12-24: the epic and story 1.1 |
+| A8 | Create a story for a mutation-testing tool with a published score (OKR-6 Excellent); split from A4 because E02 does not need it | Remediation | Sofia (PO) writes; Amelia (developer) builds | F4 | Not started |
 
 ## Test gaps before E02
 
-Scope of action A4. Status: approved by the owner on 2026-12-22; tests written the same day, see the [build plan](../../plan-e01-test-gaps-before-e02.md).
+Scope of action A4. Status: approved by the owner on 2026-12-22; done in [PR #12](https://github.com/guilhermecampos-dev/fcampos/pull/12), merged on 2026-12-24. The [build plan](../../plan-e01-test-gaps-before-e02.md) records every break.
 
 **Goal:** close the five missed breaks of F4 before E02 (English codebase). E02 renames all of `src/` and relies on this suite as its safety net.
 

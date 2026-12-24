@@ -14,6 +14,7 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 - Never contact Pluggy, accept paid plans, or move the Pluggy app to production on the owner's behalf.
 - Branches: one branch per story, cut from `develop` and merged into `develop` through a PR; `main` only receives `develop` through a release PR when a release closes. Never commit directly to `develop` or `main`.
 - Commit every meaningful change (new file, feature, fix, config, migration, or document) as soon as it is complete and `npm test` passes — small, focused commits on the story branch; never end a task with finished work uncommitted. Run `git status` before committing and stage files by name, never secrets or real data.
+- Plan approval: an agent may approve its own plan only when the plan's `risk` is low, and says so in its report. Medium-risk and high-risk plans wait for the owner, even when the ticket is `hitl: false`.
 - Commit messages and generated documents in English; talk to the owner in Brazilian Portuguese.
 
 ## Where things are

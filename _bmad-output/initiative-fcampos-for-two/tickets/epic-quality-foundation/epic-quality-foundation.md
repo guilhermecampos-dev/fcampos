@@ -47,9 +47,9 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 - **E01-REQ-01 — Suite on every PR:** WHEN a pull request opens or updates, CI shall run the full test suite.
 - **E01-REQ-02 — Red check:** IF any test fails, THEN CI shall mark the pull request check as failed.
 - **E01-REQ-03 (OKR-6) — Coverage reported:** WHEN the suite runs in CI, CI shall publish line coverage of business-rule code in `src/`.
-- **E01-REQ-04 (OKR-6) — Coverage floor:** IF business-rule line coverage falls below 70%, THEN CI shall fail the check.
+- **E01-REQ-04 (OKR-6) — Coverage floor:** IF line coverage of any business-rule file falls below 70%, or a business-rule file is missing from the coverage report, THEN CI shall fail the check.
 - **E01-REQ-05 — Synthetic data only:** The test suite shall use synthetic fixtures only.
-- **E01-REQ-06 — No private files:** IF a pull request adds, modifies, or renames to or from `.env`, `.dev.vars`, or paths under `data/` or `.wrangler/`, THEN CI shall fail the check.
+- **E01-REQ-06 — No private files:** IF any commit of a pull request adds, modifies, or renames to or from a `.env*` or `.dev.vars*` file at any depth (except `*.example`), or a path under `data/` or `.wrangler/`, THEN CI shall fail the check.
 - **E01-REQ-07 — Money rules proven:** The test suite shall verify INV-1, INV-3 and INV-4 against the classification rules and record INV-17 as a known gap.
 - **E01-REQ-08 — Read-only client:** The test suite shall verify that the Pluggy client sends only `POST /auth` and GET requests (INV-7).
 - **E01-REQ-09 — Edits survive sync:** The test suite shall verify that a sync keeps partner-edited fields (INV-8).
@@ -92,6 +92,7 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 - Open question: OQ-4 test stack (runner, coverage, API test harness, mutation tool) — PRD assigns it to Winston at the start of E01; proposed as a hitl decision inside S1.
 - Assumption: INV-11 is proven against today's access rule (localhost only, or `API_TOKEN` when set) until E03 adds sign-in.
 - Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. A second cause: the `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. Settled by the next Decision.
+- Decision: 2026-12-22 — E01-REQ-04, E01-REQ-06 and story 1's E01-REQ-07f now state what was built (retrospective F10, action A7). The main INV-17 known-gap test may stay green after E04's fix, so E04 updates it instead of waiting for it to turn red (F1); this corrects the next Decision.
 - Decision: 2026-12-08 — E01 adds no behavior. A known-gap test asserts today's wrong result and names E04 in its title, so CI stays green and E04's fix turns it red, forcing the update. Story 1 pins INV-17; story 2 pins the INV-8 and INV-14 gaps.
 - Decision: 2026-12-08 — "business-rule files" means `src/classificar.js`, `src/assinaturas.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js`. Story 1's coverage scope is the first two; story 2 adds the other three, and the 70% floor then applies to all five.
 - Decision: 2026-12-08 — INV-2 (One rule set) is not tested in E01: today only `classificar()` classifies, and there is one consumer. E08 proves INV-2 across screens, alerts, reports and exports.
