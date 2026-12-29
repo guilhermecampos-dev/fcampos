@@ -1,0 +1,59 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Commands, CI checks and README are in English"
+description = "The npm commands, the scripts behind the CI checks and their tests have English names, and README.md is in English. The owner approves the new name of the required check."
+verify = "The story's pull request passes the check named tests, and a throwaway pull request with a failing test and a private file is blocked."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-12", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+okrs = ["OKR-6", "OKR-8"]
+context = ["_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/naming-map.md", "docs/test-strategy.md", ".github/workflows/ci.yml"]
+after = ["epic-quality-foundation"]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The server code reads in English and gives the same answers"
+description = "Files, functions, comments and test titles of the sync, the Pluggy client, the classification rules and the API are in English. Stored data and API answers do not change."
+verify = "On the same synthetic data, stored rows and API answers are identical before and after, and every recorded E01 break still turns a test red."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-04", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16"]
+okrs = ["OKR-6", "OKR-8"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-7", "INV-8", "INV-11", "INV-14", "INV-17"]
+context = ["_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/naming-map.md", "docs/test-strategy.md", "_bmad-output/initiative-fcampos-for-two/plan-e01-test-gaps-before-e02.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Screens and API addresses are in English and look the same"
+description = "The interface code, the API routes and parameters, and the screen addresses use English names. The couple sees the same screens, in Portuguese."
+verify = "On the same synthetic database, the five screens show the same text and amounts before and after, and every action on them still works."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-10", "E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16"]
+okrs = ["OKR-6", "OKR-8"]
+invariants = ["INV-3", "INV-4", "INV-7", "INV-8", "INV-11"]
+context = ["_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/naming-map.md", "docs/test-strategy.md"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The database speaks English and keeps the couple's data"
+description = "Tables, columns, stored values and JSON fields use English names, and a migration carries over every row and every edit the couple made. The owner backs up and migrates the local database."
+verify = "After the owner migrates the local database, row counts, three months of totals and a sample of partner edits match the values noted before."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16"]
+okrs = ["OKR-6", "OKR-8"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-7", "INV-8", "INV-11", "INV-14", "INV-17"]
+context = ["_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/naming-map.md", "docs/test-strategy.md", "_bmad-output/initiative-fcampos-for-two/plan-e01-test-gaps-before-e02.md", "migrations/0001_inicial.sql", "migrations/0002_assinaturas_ignoradas.sql"]
+after = [3]
+hitl = true
+risk = "high"
+refine = true
+plan_checkpoint = true
