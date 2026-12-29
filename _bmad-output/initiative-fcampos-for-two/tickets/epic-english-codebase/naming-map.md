@@ -1,10 +1,11 @@
 # E02 naming map
 
-The agreed names for everything two or more parts of FCampos share. Story numbers say which story applies each group. Names used inside one file only are the builder's choice, in English.
+The agreed names for data, addresses, commands, files and main functions. Story numbers say which story applies each group. Any name not listed here is the builder's choice, in English.
 
 ## What stays in Portuguese
 
-- Text a person reads: screens, messages the screens show (API error messages included), and terminal output of `try-pluggy`.
+- Text a person reads: screens, messages the screens show, and terminal output of `try-pluggy`. API error messages stay Portuguese sentences, but the field names and values inside them follow the new names (`Envie service.`), in story 4.
+- The view name on the Summary subtitle ("visão casa", "visão pessoal"). Today the screen prints the stored value, so story 4 needs a label for each view.
 - Category names (`Mercado`, `Sem categoria`), stored or shown, and the `Sem dono` label. They are screen text.
 - Anything a partner typed: person, category, note, nickname.
 - Pluggy's own codes (`PAGAMENTO_FATURA`, `ESTORNO`, `RESGATE_APLIC_FINANCEIRA`, `APLICACAO_FINANCEIRA`) and the patterns that match bank descriptions in Portuguese.
@@ -28,7 +29,7 @@ The agreed names for everything two or more parts of FCampos share. Story number
 | `test/guarda-arquivos-privados.test.js` | `test/guard-private-files.test.js` |
 | `test/varrer-segredos.test.js` | `test/scan-secrets.test.js` |
 | `test/ajuda-git.js` | `test/helper-git.js` |
-| `PLUGGY_DIAS` (optional, `.env`) | `PLUGGY_DAYS` |
+| `PLUGGY_DIAS` (optional, `.env` and `.env.example`) | `PLUGGY_DAYS` |
 | CI job `testes` | `tests` |
 
 `npm test`, `npm run test:coverage` and `npm run dev` keep their names.
@@ -45,7 +46,9 @@ The agreed names for everything two or more parts of FCampos share. Story number
 | `classificar`, `natureza`, `contraparte` | `classify`, `kindOf`, `counterpartyOf` |
 | `paraCentavos`, `dataLocal`, `categoriaEmPortugues` | `toCents`, `localDate`, `categoryInPortuguese` |
 | `sincronizar`, `detectarAssinaturas`, `chaveServico` | `sync`, `detectSubscriptions`, `serviceKey` |
-| `ErroPluggy`, `detalhe` | `PluggyError`, `detail` |
+| `ErroPluggy`, `detalhe` | `PluggyError`, `detail` (the `bruto` field inside it waits for story 4) |
+| Pluggy client methods `autenticar`, `contas`, `transacoes` | `authenticate`, `accounts`, `transactions` |
+| Options `agora`, `hoje` | `now`, `today` |
 | `criarD1`, `instantaneo`, `pluggyFalso`, `somenteLeitura` | `createD1`, `snapshot`, `fakePluggy`, `assertReadOnly` |
 | `DIAS_PRIMEIRA_CARGA`, `DIAS_RELEITURA` (`wrangler.toml`) | `FIRST_SYNC_DAYS`, `RESYNC_DAYS` |
 
@@ -110,4 +113,6 @@ A field that carries a column has the column's new name. The other fields:
 | Installments | `por_fatura` → `by_bill`, `compras` → `purchases`, `proxima_parcela` → `next_installment`, `valor_parcela` → `installment_amount`, `restantes` → `remaining`, `total_restante` → `remaining_total`, `ultima_fatura` → `last_bill_month` |
 | Sync | `transacoes` → `transactions`, `removidasPendentes` → `removed_pending`, `contas` → `accounts`, `aviso` → `warning`, `tipo` → `type`, `desde` → `since` |
 
-In the browser, the saved preference `fcampos.visao` becomes `fcampos.view`; `fcampos.token` is unchanged.
+The `bruto` field inside a Pluggy error detail becomes `raw`. The sync stores that detail in `syncs.error` and returns it, so it is data and changes here, not in story 2.
+
+In the browser, the saved preference `fcampos.visao` becomes `fcampos.view`; `fcampos.token` is unchanged. Key and values change together, in this story.

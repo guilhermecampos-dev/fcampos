@@ -27,7 +27,7 @@ Files, functions, comments and test titles of the sync, the Pluggy client, the c
 - **E02-REQ-04b — Same answers:** WHEN the same request is sent, the API shall return the same status and body as before this story.
 - **E02-REQ-12b — Rule tests kept:** The test suite shall hold every E01 test of `src/`, with its requirement and invariant IDs, asserting the same values.
 - **E02-REQ-12c — Known gaps kept:** The test suite shall keep the INV-8, INV-14 and INV-17 known-gap tests, each still naming E04 and asserting today's result.
-- **E02-REQ-13a — Recorded breaks still caught:** IF a deliberate break recorded in E01 is applied to the renamed code, THEN the test suite shall fail.
+- **E02-REQ-13a — Recorded breaks still caught:** IF a deliberate break that the E01 suite catches is applied to the renamed code, THEN the test suite shall fail.
 - **E02-REQ-14b — Coverage of renamed files:** The coverage check shall list `src/classify.js`, `src/subscriptions.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js`, each at 95% lines or more.
 - **E02-REQ-15d — Checks green:** CI shall pass every check on this story's pull request without a change to what the checks accept.
 - **E02-REQ-16b — Living documents:** `AGENTS.md`, `README.md`, the test strategy, the decision records and the E04 epic shall cite the new file, function and helper names.
@@ -50,7 +50,7 @@ Files, functions, comments and test titles of the sync, the Pluggy client, the c
 | E02-REQ-14b, -15d | The story's PR | Five new file names listed, each at 95% or more; all checks green | CI job summary |
 | E02-REQ-16b | Living documents | Every cited name exists | Search and review in the PR |
 
-Verify: On the same synthetic data, stored rows and API answers are identical before and after, and every recorded E01 break still turns a test red. Someone other than the builder (a person or a separate agent session) chooses deliberate breaks of each invariant touched. Each break, applied on its own to a scratch copy of `src/`, turns at least one test red. The plan records every break as caught or missed, and a missed break is fixed or accepted with a reason.
+Verify: On the same synthetic data, stored rows and API answers are identical before and after, and every break in the E02-REQ-13a row still turns a test red. Someone other than the builder (a person or a separate agent session) chooses deliberate breaks of each invariant touched. Each break, applied on its own to a scratch copy of `src/`, turns at least one test red. The plan records every break as caught or missed, and a missed break is fixed or accepted with a reason.
 
 ## References
 
@@ -62,4 +62,5 @@ Verify: On the same synthetic data, stored rows and API answers are identical be
 ## Notes
 
 - Decision: 2026-12-29 — this story touches the most lines, but no expected value in a test changes, so a reviewer can spot any difference in behavior. One commit per source file, each with the suite green, keeps the review in small steps.
+- Decision: 2026-12-29 — the `bruto` field inside a Pluggy error detail stays until story 4: the sync stores it and returns it, so a rename here would break E02-REQ-04a and E02-REQ-04b.
 - Decision: 2026-12-29 — a file missing from the coverage report fails the check, so each rename updates the coverage scope and its test in the same commit.

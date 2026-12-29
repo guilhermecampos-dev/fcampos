@@ -54,9 +54,9 @@ Inherited from the parent. E02 changes none of them: each one holds, or stays pi
 - **E02-REQ-08 — Failed migration:** IF the migration fails partway, THEN the database shall keep its previous tables, columns and rows.
 - **E02-REQ-09 — Applied migrations untouched:** The repository shall keep the name and content of every migration already applied.
 - **E02-REQ-10 — Old routes gone:** IF a request with valid access uses an old Portuguese route, THEN the API shall answer 404 without financial data.
-- **E02-REQ-11 — Old addresses safe:** IF a browser opens an old screen address, THEN FCampos shall show the Summary (Resumo) screen.
+- **E02-REQ-11 — Old addresses safe:** IF a browser opens an old screen address, THEN FCampos shall show the Summary (Resumo) screen with its controls.
 - **E02-REQ-12 (OKR-6) — Tests kept:** WHEN a story of this epic merges, the test suite shall still hold every E01 test, with its requirement and invariant IDs.
-- **E02-REQ-13 (OKR-6) — Tests still catch faults:** IF a deliberate break recorded in E01 is applied to the renamed code, THEN the test suite shall fail.
+- **E02-REQ-13 (OKR-6) — Tests still catch faults:** IF a deliberate break that the E01 suite catches is applied to the renamed code, THEN the test suite shall fail.
 - **E02-REQ-14 (OKR-6) — Coverage kept:** The coverage check shall measure the same five business-rule files under their new names, each at 95% lines or more.
 - **E02-REQ-15 — Checks stay on:** CI shall run the private-file guard, the secret scan, the coverage floor and the required check on every pull request of this epic.
 - **E02-REQ-16 (OKR-8) — Documents current:** WHEN a story of this epic merges, `AGENTS.md`, `README.md`, the test strategy, the decision records and open epics shall cite only names that exist.
@@ -74,7 +74,7 @@ Inherited from the parent. E02 changes none of them: each one holds, or stays pi
 ## Done when
 
 - A search of the repository finds no Portuguese identifier, code file name or code comment outside the naming map's exceptions.
-- Every E01 test passes under its new names, and every deliberate break recorded in E01 still turns a test red.
+- Every E01 test passes under its new names, and the breaks in the action A4 plan and those marked "mutation-checked" in the test strategy each still turn a test red.
 - The owner's local database runs on the new names, with the same row counts, monthly totals and partner edits as before.
 - The five screens show the same Portuguese text and amounts as before, on the same synthetic database.
 - CI ran every check on each pull request, with every business-rule file at 95% lines or more (OKR-6 stays at Good).
@@ -85,7 +85,7 @@ Inherited from the parent. E02 changes none of them: each one holds, or stays pi
 - Non-goal: any change in behavior, including fixing the INV-8, INV-14 and INV-17 known gaps (E04 owns them; their tests keep asserting today's result).
 - Non-goal: translating the screens, the category names or closed records.
 - Non-goal: automated browser tests (E08) and the mutation-testing tool (retrospective action A8).
-- Touch point: the owner's local database and `.env` — only the owner runs or edits them; agents never read them.
+- Touch point: the owner's local database and `.env` — only the owner runs or edits them; agents never read them. In every story, agents run `db:migrate` and the dev server only in a scratch copy outside the repository, without `.dev.vars`.
 - Touch point: branch protection of `develop` and `main` — the owner approves the required check's new name.
 
 ## References
@@ -107,3 +107,4 @@ Inherited from the parent. E02 changes none of them: each one holds, or stays pi
 - Decision: 2026-12-29 — E02 finishes before another epic changes code. E03 does not depend on E02, but both would touch `src/index.js` and `public/`.
 - Decision: 2026-12-29 — closed records keep the old names. After S1 and S2, the ticket trace of E01 will list its `context` files as missing; that is expected.
 - Decision: 2026-12-29 — the owner approved the four stories, their order, the naming map, and the owner steps in S1 and S4. The split was checked by its author and the ticket scripts, not by a separate reviewer.
+- Decision: 2026-12-29 — an independent agent session then reviewed the split and reported 14 findings. All were confirmed and fixed in the tickets and the naming map; the four stories, their order and the owner's decisions did not change.

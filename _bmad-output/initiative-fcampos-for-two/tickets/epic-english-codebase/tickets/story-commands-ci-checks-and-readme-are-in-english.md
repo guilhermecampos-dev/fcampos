@@ -21,6 +21,7 @@ The npm commands, the scripts behind the CI checks and their tests have English 
 ## Requirements
 
 - **E02-REQ-01a — Check code in English:** The scripts, their tests and the CI workflow shall use English for every identifier, file name and comment.
+- **E02-REQ-01e — Setup files in English:** The comments in `.env.example` and `.gitignore`, and the `package.json` description, shall be in English.
 - **E02-REQ-02a — Command names:** The repository shall offer the commands and script files under the names in the naming map, section "Commands and files".
 - **E02-REQ-12a — Check tests kept:** The test suite shall hold every E01 test of the guard, the secret scan and the coverage floor, with its requirement ID.
 - **E02-REQ-14a — Same scope and floor:** The coverage check shall keep the five files in scope and the 70% floor.
@@ -41,14 +42,16 @@ The npm commands, the scripts behind the CI checks and their tests have English 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
 | E02-REQ-01a | Scripts, their tests, workflow | No Portuguese identifier, file name or comment | Review in the PR |
-| E02-REQ-02a | Each renamed command, except those that contact Pluggy | The command runs under its new name | Command line |
+| E02-REQ-01e | `.env.example`, `.gitignore`, `package.json` | English text; the example names `PLUGGY_DAYS`; the ignored paths are the same | Review in the PR |
+| E02-REQ-02a | `db:migrate` and `sync` | Each runs under its new name | Command line, only in a scratch copy with synthetic data and no `.dev.vars` |
 | E02-REQ-02a | `try-pluggy` | The file parses and sends only `POST /auth` and GET calls; the owner runs it if they wish | `node --check` and review |
 | E02-REQ-12a, -14a | Test list before and after | Same number of tests; same requirement IDs; same five files and floor | `npm test`, `npm run test:coverage` |
-| E02-REQ-15a, -15b | Throwaway PR with a failing test and a synthetic `.env.fake` file | The `tests` check is red and the merge is blocked | CI run, then close the PR |
+| E02-REQ-15a | Throwaway PR that only adds a synthetic `.env.fake` file | The private-path guard step is red | CI run, then close the PR |
+| E02-REQ-15b | Second throwaway PR that only adds a failing test, after the required check is switched to `tests` | The test step is red and the merge is blocked | CI run, then close the PR |
 | E02-REQ-15c | This story's PR | The warning lists the renamed scripts and workflow | CI job summary |
 | E02-REQ-16a, -17a | Living documents | Every cited file and command exists; no content lost from the README | Search and review in the PR |
 
-Verify: The story's pull request passes the check named `tests`, and a throwaway pull request with a failing test and a synthetic private file is red and cannot merge.
+Verify: The story's pull request passes the check named `tests`, and two throwaway pull requests are red and cannot merge: one with a failing test, one with a synthetic private file.
 
 ## References
 
@@ -58,6 +61,7 @@ Verify: The story's pull request passes the check named `tests`, and a throwaway
 
 ## Notes
 
-- Decision: 2026-12-29 — owner's steps (`hitl`): approve the switch of the required check from `testes` to `tests` on `develop` and `main`, right before this story merges; and rename `PLUGGY_DIAS` to `PLUGGY_DAYS` in `.env`, only if that optional line is in use. Agents never open `.env`.
+- Decision: 2026-12-29 — owner's steps (`hitl`): approve the switch of the required check from `testes` to `tests` on `develop` and `main`, when this story's own check is green and no other pull request is open; and rename `PLUGGY_DIAS` to `PLUGGY_DAYS` in `.env`, only if that optional line is in use. Agents never open `.env`.
+- Decision: 2026-12-29 — two throwaway pull requests, because the guard step runs before the tests: with both faults in one, the tests never run. They branch from this story and run after the switch; before it, any pull request would look blocked only because `testes` never reports.
 - Decision: 2026-12-29 — the guard script and its test are renamed in the same pull request. The guard on `develop` exempts its own test by exact path, so renaming only the test would turn CI red.
 - Decision: 2026-12-29 — CI runs the guard as the base branch has it. In this one pull request the base has no file with the new name, so CI falls back to the pull request's own copy. The builder therefore also runs the guard from `develop` with `--diff` against the branch and records the result in the plan.
