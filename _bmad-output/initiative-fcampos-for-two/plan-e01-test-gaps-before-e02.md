@@ -3,7 +3,7 @@ title: 'E01 action A4: close the five test gaps before E02'
 type: chore
 ticket: ''
 created: '2026-12-22'
-status: built
+status: done
 baseline_revision: 'd46fd4f511292f84affcea247610fd899e99c7d8'
 route: oneshot
 route_source: auto

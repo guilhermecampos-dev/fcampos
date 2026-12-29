@@ -26,6 +26,7 @@ Either partner checks each account's balance and how much can still be spent thi
 
 - The "Done when" line of E04 in the PRD Epic map holds.
 - The E01 known-gap tests for INV-8, INV-14 and INV-17 assert the correct behavior and pass.
+- An incomplete transaction list, a missing amount and a missing balance never delete or overwrite stored data, each proven by a test (INV-14).
 
 ## Boundaries
 
@@ -42,6 +43,13 @@ Either partner checks each account's balance and how much can still be spent thi
 - Decision: 2026-12-16 — The INV-17 fix follows the PRD design rule (Scope and non-goals). A household account is a connected account owned by a member; who owns each account is a setting. Money comes from outside the household when the sending account is not a household account: a connected account that is hidden because its owner is not a member counts as outside, not internal, and so does any account of a non-member. E04 decides this by comparing the sender's bank code, branch and account number from the Pix with the stored data of each household account; no bank name, bank code or account id is fixed in source code. The shared account (today C6) is a setting. The `contas` table stores only `numero` today, so E04 needs a new migration for the bank code, the branch and the owner. E04 adds a test for the hidden non-member account. E01's 07c (XP to C6, both household accounts, stays internal) and 07g (Inter to C6) differ only by whether the origin is a household account.
 - Decision: 2026-12-08 — E04 also fixes the second INV-17 cause: the `/pagamento recebido/` description match must apply to cards only, not to a Pix into C6.
 - Decision: 2026-12-08 — E04 fixes the two sync gaps E01 pins: partner edits lost when a pending transaction posts under a new id (INV-8), and stored pending rows removed after an empty successful response (INV-14).
-- Pending from E01: 2026-12-22 — The [E01 retrospective](../epic-quality-foundation/epic-quality-foundation-retrospective.md#readiness-for-e04) found gaps that this epic must cover: the main INV-17 known-gap test may stay green after the fix (F1), an incomplete transaction list deletes pending rows (F2), and a missing amount or balance overwrites the stored value (F3). Its action A3, approved and not started, adds them to this epic, together with the sender's branch and account number missing from the 07c and 07g test data.
+- Decision: 2026-12-22 — from the [E01 retrospective](../epic-quality-foundation/epic-quality-foundation-retrospective.md#readiness-for-e04), action A3. E04 also covers the points below. For each data-loss case, first pin today's behavior in a known-gap test, then fix it and flip the test.
+  - INV-17 test (F1): the main E01-REQ-07g test calls `classificar(t, conta)` without the household accounts, so it can stay green after the fix. Update it to pass them, and do not rely on it turning red.
+  - Incomplete transaction list (F2, INV-14): a `next` link without an `after` cursor, a repeated cursor or the 200-page limit ends the read without an error, and the sync then deletes stored pending rows missing from the partial list. The client test that asserts the silent stop (`test/pluggy.test.js`) changes with the fix.
+  - Missing amount (F3, INV-14): a transaction without an amount is stored as `0`, and a re-sync replaces a correct amount with `0`.
+  - Missing balance (F3, INV-14): an account returned without a balance replaces the stored balance with `null`.
+  - Sender data: the 07c and 07g test payers have only the bank code (`routingNumber`). Add the branch and account number, or the sender rule above cannot match XP as a household account.
+- Decision: 2026-12-22 — stories that test an invariant carry the deliberate-break rule in their `Verify` line ([test strategy](../../../../docs/test-strategy.md#deliberate-breaks)).
+- Open question: how to classify a Pix that arrives without the sender's branch or account number, which the sender rule needs — income, internal transfer, or a case for a partner to settle by hand?
 - Open question: how to classify money leaving C6 for Inter or BRB (the mirror of INV-17) — spending, a transfer, or a reduction of income?
 - Open question: the mother's Mercado Pago checking account is connected but hidden (INV-6); transfers between it and C6 would count as internal. Should they count as income or spending instead, and how is that shown without showing the account?

@@ -1,0 +1,4 @@
+# Review depth follows the route: a short-route plan gets the quick lens, a full-route plan gets the
+# thorough lenses. The shipped default, "quick", missed gaps in both E01 stories (retrospective, F6, A1).
+[workflow]
+review = "auto"

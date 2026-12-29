@@ -1,0 +1,4 @@
+# Same review depth as bmad-build.toml: this version runs with nobody watching, so it needs it no less
+# (E01 retrospective, F6, A1).
+[workflow]
+review = "auto"
