@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { comRepositorioTemporario } from './ajuda-git.js';
+import { withTemporaryRepository } from './helper-git.js';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/varrer-segredos.mjs', import.meta.url));
 
@@ -36,7 +36,7 @@ test('E01-REQ-15: the secret scan fails on gitleaks\' documented sample key', { 
 
 test('E01-REQ-15: the history scan fails on a secret added and then removed in the range', { skip: pular }, () => {
   assert.ok(temGitleaks, 'gitleaks must be installed in CI');
-  comRepositorioTemporario((dir, git) => {
+  withTemporaryRepository((dir, git) => {
     writeFileSync(join(dir, 'README.md'), 'base\n');
     git('add', '.');
     git('commit', '-m', 'base');
