@@ -103,7 +103,7 @@ Three behaviors have no E01 requirement and are tested because E02 renames the s
 
 ### Who wrote the pull request reviews
 
-Of PRs #1 to #12, six have a review: #2, #3, #6, #10, #11 and #12. AI agent sessions (Claude) wrote all six at the owner's request. GitHub shows them under the owner's account, and only the one on PR #11 says so in its text. None counts as the human review of OKR-8.
+Of PRs #1 to #13, seven have a review: #2, #3, #6, #10, #11, #12 and #13. AI agent sessions (Claude) wrote all seven at the owner's request. GitHub shows them under the owner's account, and only the one on PR #11 says so in its text. None counts as the human review of OKR-8.
 
 ## How to run
 
