@@ -3,7 +3,7 @@ title: 'Commands, CI checks and README are in English'
 type: refactor
 ticket: '1'
 created: '2026-12-30'
-status: in-review
+status: built
 baseline_revision: '88364c0cfe2eef6cc63852f26605421bdbf129af'
 route: full
 route_source: auto
@@ -66,7 +66,7 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 - [x] `.github/workflows/ci.yml` -- job `tests`, changed-checks pattern with the new names, English variables
 - [x] `package.json`, `.gitignore`, `.env.example` -- `db:migrate`, `sync`, description, comments; ignored paths unchanged
 - [x] `README.md` -- English, with every section, table row and step kept
-- [ ] `AGENTS.md`, `docs/test-strategy.md` -- new names; the language rule says what is already in English; record the release-PR fallback below
+- [x] `AGENTS.md`, `docs/test-strategy.md` -- new names; the language rule says what is already in English; record the release-PR fallback below
 - [ ] Owner steps, in order (the implementer stops before this task: local commits only, no push, no GitHub change) -- push and PR; green `tests`; with no other PR open, switch the required check on `develop` and `main`; two throwaway PRs; close them; review and merge; the owner renames `PLUGGY_DIAS` to `PLUGGY_DAYS` in `.env` if that line is in use (the old name is now ignored and 90 days are used)
 
 **Acceptance Criteria:**
@@ -83,6 +83,7 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 - 2026-12-30, checks: `npm test` 65 tests, 63 pass, 0 fail, 2 skipped (no gitleaks locally), same titles as before; coverage 95.79% for `src/pluggy.js` and 100% for the other four; the guard from `develop` run by hand with `--diff origin/develop`: OK; the new guard with `--tests` and `--diff`: OK; ignored paths identical; `try-pluggy` against a local fake server: same terminal output and requests as the old script in 20 runs (10 scenarios, with and without details); `db:migrate` and `sync` ran in a scratch copy with no secrets.
 
 - 2026-12-30, after review: patches applied by the coordinating session, not the implementer. The guard from `88364c0` was run by hand against `origin/develop` and `origin/main`.
+- 2026-12-30: the owner allowed the `AGENTS.md` edit in chat ("Pode editar"); the two commands and the language rule are updated, which closes triage rows 1 and 2. A script confirmed that every command and file cited in the living documents exists, apart from the old guard path cited on purpose with its commit.
 
 ## Plan Change Log
 
