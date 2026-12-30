@@ -56,7 +56,7 @@ jobs:
             git show "origin/$BASE_REF:$guard" > "$RUNNER_TEMP/base/$guard"
             guard="$RUNNER_TEMP/base/$guard"
           else
-            echo "::warning::$BASE_REF has no private-path guard yet; running the PR's own copy."
+            echo "::warning::$BASE_REF has no $guard; running the PR's own copy. Also run the last reviewed guard by hand with --diff."
           fi
           node "$guard" --diff "origin/$BASE_REF"
           node "$guard" --tests
