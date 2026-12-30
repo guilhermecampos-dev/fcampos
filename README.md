@@ -141,6 +141,6 @@ It worked on the free path. One MeuPluggy item brought 2 accounts (checking acco
 - **Noise:** the Mercado Pago account has dozens of `RESGATE_APLIC_FINANCEIRA` (investment redemption) and daily "Rendimentos" (yields), because the balance earns yields automatically. The app needs to hide/group these.
 - **Double bill:** the payment appears on the account ("Pagamento de fatura", bill payment) and on the card ("Pagamento recebido", payment received). It must not count as spending.
 - **Sign of the amounts:** on the account, an outflow is negative; on the card, a purchase is positive and a payment is negative.
-- The script's **subscription detector** still confuses installments with subscriptions, and name variations (e.g. `MERCADOLIVRE*MERC`). The app's version should use `totalInstallments` to separate installments.
+- The script's **subscription detector** still mistakes installments for subscriptions and is confused by name variations (e.g. `MERCADOLIVRE*MERC`). The app's version should use `totalInstallments` to separate installments.
 
 Source: [Meu Pluggy personal use guide](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-personal-use) (in Portuguese).
