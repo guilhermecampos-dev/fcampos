@@ -29,6 +29,7 @@ The npm commands, the scripts behind the CI checks and their tests have English 
 - **E02-REQ-15b — Failing test still blocks:** IF a test fails, THEN the branch protection of `develop` shall block the merge through the check named `tests`.
 - **E02-REQ-15c — Changed checks still flagged:** WHEN a pull request changes a check script under its new name, CI shall show the warning about changed checks.
 - **E02-REQ-16a — Living documents:** `AGENTS.md`, the test strategy and the decision records shall cite the new command, script and check names.
+- **E02-REQ-16e — Language rule:** The naming rule in `AGENTS.md` shall state which parts of the code are already in English.
 - **E02-REQ-17a — English README:** `README.md` shall present all its current content in English.
 
 ## Invariants & Boundaries
@@ -49,7 +50,7 @@ The npm commands, the scripts behind the CI checks and their tests have English 
 | E02-REQ-15a | Throwaway PR that only adds a synthetic `.env.fake` file | The private-path guard step is red | CI run, then close the PR |
 | E02-REQ-15b | Second throwaway PR that only adds a failing test, after the required check is switched to `tests` | The test step is red and the merge is blocked | CI run, then close the PR |
 | E02-REQ-15c | This story's PR | The warning lists the renamed scripts and workflow | CI job summary |
-| E02-REQ-16a, -17a | Living documents | Every cited file and command exists; no content lost from the README | Search and review in the PR |
+| E02-REQ-16a, -16e, -17a | Living documents, the naming rule in `AGENTS.md` included | Every cited file and command exists; no content lost from the README | Search and review in the PR |
 
 Verify: The story's pull request passes the check named `tests`, and two throwaway pull requests are red and cannot merge: one with a failing test, one with a synthetic private file.
 

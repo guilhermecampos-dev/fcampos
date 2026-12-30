@@ -1,10 +1,10 @@
 ---
 title: "FCampos for Two"
 template: prd
-version: 1.6.0
+version: 1.6.1
 status: final
 created: "2026-12-07"
-updated: "2026-12-16"
+updated: "2026-12-29"
 sources: [AGENTS.md, README.md, src/, public/]
 ---
 
@@ -286,7 +286,7 @@ Saved for this epic:
 | **OQ-2 — Sign-in** | How the two members sign in (Cloudflare Access, a login of FCampos's own, or other) | Winston | Before E03 |
 | **OQ-3 — Email service** | Which provider sends alerts and reports, within a free tier | Winston | Before E06 |
 | **OQ-4 — Test stack** | Unit runner, end-to-end tool, coverage and mutation tools, CI layout | Winston with E01 | Start of E01 |
-| **OQ-5 — Translation depth** | Whether E02 also renames database columns and API routes (needs a migration) or only code and comments | E02 | Start of E02 |
+| **OQ-5 — Translation depth** | Whether E02 also renames database columns and API routes (needs a migration) or only code and comments. **Settled by the owner on 2026-12-29:** everything moves to English, including the database, API routes, commands, screen addresses and README; screen text and category names stay in Portuguese | E02 | Settled |
 | **OQ-6 — Bill-payment match** | The rule that pairs a C6 Pix to Mercado Pago with the card's payment-received entry (amount, date window) | E04 | When the C6 account exists |
 | **OQ-7 — "To review" threshold** | When a category counts as unsure | E04 | During E04 |
 | **OQ-8 — C6 date** | When the owner opens the C6 account and invites his wife | Owner | Before E04 finishes |
@@ -305,5 +305,6 @@ Saved for this epic:
 
 ## Changelog
 
+- 1.6.1 (2026-12-29): OQ-5 settled by the owner — E02 renames the database and the API too, not only code and comments; screen text and category names stay in Portuguese.
 - 1.6.0 (2026-12-16): Owner's design rule added under Scope and non-goals — no bank, account, member count or data provider fixed in source code, so a later launch can serve any household of one or more people; inside or outside the household is decided by matching the sender against the household's own accounts; "partner" in requirements means any member. OQ-10 widened to match.
 - 1.5.1 (2026-12-08): INV-8 and INV-17 wording clarified after the PR #2 ticket review — INV-8 is "Partner's edit wins" (category, assigned person or note); INV-17 covers either partner's outside account, whatever the sending CPF.

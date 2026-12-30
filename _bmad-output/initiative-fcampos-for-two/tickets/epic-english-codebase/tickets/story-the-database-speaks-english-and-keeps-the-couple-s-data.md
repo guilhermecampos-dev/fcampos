@@ -40,6 +40,7 @@ Tables, columns, stored values and JSON fields use English names, and a migratio
 - **E02-REQ-14d — Coverage kept:** The coverage check shall report each of the five business-rule files at 95% lines or more.
 - **E02-REQ-15f — Checks green:** CI shall pass every check on this story's pull request without a change to what the checks accept.
 - **E02-REQ-16d — Living documents:** `AGENTS.md`, `README.md`, the test strategy and the open epics, E04 included, shall cite the new data names.
+- **E02-REQ-16h — Language rule retired:** `AGENTS.md` shall state that identifiers, comments and test titles are in English, without the rule that keeps Portuguese until E02.
 
 ## Invariants & Boundaries
 
@@ -62,7 +63,7 @@ Tables, columns, stored values and JSON fields use English names, and a migratio
 | E02-REQ-09a | `git diff` against `develop` | No change to the two files | Command line |
 | E02-REQ-12e, -12f, -13c | Test list; the breaks in the action A4 plan and those marked "mutation-checked" in the test strategy, each on its own | Same number of tests or more; every earlier test has a counterpart; expected values changed only by the naming map; at least one test red for each break | `npm test`; scratch copy of `src/` |
 | E02-REQ-14d, -15f | The story's PR | Five files at 95% or more; all checks green | CI job summary |
-| E02-REQ-16d | Living documents | Every cited name exists | Search and review in the PR |
+| E02-REQ-16d, -16h | Living documents, the naming rule in `AGENTS.md` included | Every cited name exists | Search and review in the PR |
 
 Verify: After the owner migrates the local database, row counts, three months of totals and a sample of partner edits match the values noted before. Someone other than the builder (a person or a separate agent session) chooses deliberate breaks of each invariant touched. Each break, applied on its own to a scratch copy of `src/`, turns at least one test red. The plan records every break as caught or missed, and a missed break is fixed or accepted with a reason.
 

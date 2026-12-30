@@ -35,6 +35,7 @@ The interface code, the API routes and parameters, and the screen addresses use 
 - **E02-REQ-14c — Coverage kept:** The coverage check shall report each of the five business-rule files at 95% lines or more.
 - **E02-REQ-15e — Checks green:** CI shall pass every check on this story's pull request without a change to what the checks accept.
 - **E02-REQ-16c — Living documents:** `AGENTS.md`, `README.md`, the test strategy and open epics shall cite the new routes, parameters and screen addresses.
+- **E02-REQ-16g — Language rule:** The naming rule in `AGENTS.md` shall state which parts of the code are already in English.
 
 ## Invariants & Boundaries
 
@@ -56,7 +57,7 @@ The interface code, the API routes and parameters, and the screen addresses use 
 | E02-REQ-11a | `#/resumo`, `#/lancamentos` and the other old addresses | The Summary screen, both controls visible, its menu item active | By hand in a browser |
 | E02-REQ-12d, -13b | Test list; the access and read-only breaks in the test strategy | Same number of tests or more; every earlier test has a counterpart; no expected value changed except routes and parameters; each break turns a test red | `npm test`; scratch copy of `src/` |
 | E02-REQ-14c, -15e | The story's PR | Five files at 95% or more; all checks green | CI job summary |
-| E02-REQ-16c | Living documents | Every cited name exists | Search and review in the PR |
+| E02-REQ-16c, -16g | Living documents, the naming rule in `AGENTS.md` included | Every cited name exists | Search and review in the PR |
 
 Verify: On the same synthetic database, the five screens show the same text and amounts before and after, and every action on them still works. Someone other than the builder (a person or a separate agent session) chooses deliberate breaks of each invariant touched. Each break, applied on its own to a scratch copy of `src/`, turns at least one test red. The plan records every break as caught or missed, and a missed break is fixed or accepted with a reason.
 
