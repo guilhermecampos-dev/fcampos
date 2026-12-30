@@ -3,14 +3,14 @@ title: 'Commands, CI checks and README are in English'
 type: refactor
 ticket: '1'
 created: '2026-12-30'
-status: in-progress
+status: in-review
 baseline_revision: '88364c0cfe2eef6cc63852f26605421bdbf129af'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment]
 review_loop_iteration: 0
 context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/naming-map.md, docs/test-strategy.md, .github/workflows/ci.yml]
 ---
@@ -67,7 +67,7 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 - [x] `package.json`, `.gitignore`, `.env.example` -- `db:migrate`, `sync`, description, comments; ignored paths unchanged
 - [x] `README.md` -- English, with every section, table row and step kept
 - [ ] `AGENTS.md`, `docs/test-strategy.md` -- new names; the language rule says what is already in English; record the release-PR fallback below
-- [ ] Owner steps, in order (the implementer stops before this task: local commits only, no push, no GitHub change) -- push and PR; green `tests`; switch the required check; two throwaway PRs; close them; review and merge
+- [ ] Owner steps, in order (the implementer stops before this task: local commits only, no push, no GitHub change) -- push and PR; green `tests`; with no other PR open, switch the required check on `develop` and `main`; two throwaway PRs; close them; review and merge; the owner renames `PLUGGY_DIAS` to `PLUGGY_DAYS` in `.env` if that line is in use (the old name is now ignored and 90 days are used)
 
 **Acceptance Criteria:**
 - E02-REQ-01a: The scripts, their tests and the workflow shall hold no Portuguese identifier, file name or comment, apart from the `bruto` output key and synthetic data.
@@ -82,13 +82,45 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 - 2026-12-30: implemented locally in small commits, except `AGENTS.md`: the harness blocked the call that edited it, so `docs/test-strategy.md` is done and the two commands and the language rule in `AGENTS.md` are pending. Nothing was pushed.
 - 2026-12-30, checks: `npm test` 65 tests, 63 pass, 0 fail, 2 skipped (no gitleaks locally), same titles as before; coverage 95.79% for `src/pluggy.js` and 100% for the other four; the guard from `develop` run by hand with `--diff origin/develop`: OK; the new guard with `--tests` and `--diff`: OK; ignored paths identical; `try-pluggy` against a local fake server: same terminal output and requests as the old script in 20 runs (10 scenarios, with and without details); `db:migrate` and `sync` ran in a scratch copy with no secrets.
 
+- 2026-12-30, after review: patches applied by the coordinating session, not the implementer. The guard from `88364c0` was run by hand against `origin/develop` and `origin/main`.
+
 ## Plan Change Log
 
 ## Review Triage Log
 
+2026-12-30, pass 1, four lenses. Verdicts: 0 high, 8 medium, 13 low, 4 false, 0 maybe-false. The intent audit is descriptive; its divergences repeat rows 1, 4 and 5 or are the pending owner steps. Lines cited are those of the reviewed diff.
+
+| # | Finding (lens) | Verdict | Route and evidence |
+|---|---|---|---|
+| 1 | `AGENTS.md` cites removed commands (all lenses) | medium | Pending task, not deferred: lines 28-29 confirmed by search. The edit was blocked by auto mode and waits for the owner. Required before merge |
+| 2 | `AGENTS.md` language rule out of date (blind) | medium | Same pending task as 1 |
+| 3 | Strategy tells the release PR to use `main`'s old guard, which does not exist (edge) | medium | Patched: `origin/main` holds only `scripts/testar-pluggy.mjs`; the note now names `88364c0` |
+| 4 | CI warning says the base has no guard yet (blind, edge) | low | Patched: `develop` has it under the old name; the message now names the missing file and the manual run |
+| 5 | `PLUGGY_DIAS` silently ignored (blind, gap, edge) | low | Patched in the owner steps. The rename is in the approved map and the `.env` edit is the owner's |
+| 6 | `try-pluggy` has no repeatable test (gap) | medium | Deferred: true before this change too, and a new test would break the approved "65 tests" row |
+| 7 | No test proves `--tests` can fail (gap) | medium | Deferred for the same reasons |
+| 8 | Changed-checks pattern has no test (gap, blind) | medium | Deferred for the same reasons |
+| 9 | Pattern misses `package.json` and the check tests (blind) | medium | Deferred: same reach as before |
+| 10 | Manual run covers only `--diff` (blind) | low | Rejected: the old `--testes` fails on the renamed test by design; the new one is in the reviewed diff |
+| 11 | Base-guard path under the new name unproven until a later PR (blind) | low | Rejected: true, and the next PR shows it by having no warning |
+| 12 | Plan metadata set before the log was filled (blind) | false | The diff was taken while the review was running |
+| 13 | Switch omits `main` and the "no other PR" rule (blind) | low | Patched in the owner steps |
+| 14 | README gives Node 20.12 only (blind) | medium | Deferred: same text as before; `package.json` asks for 22.13 |
+| 15 | README does not show how the project is checked (blind) | low | Deferred with 14: new content, not translation |
+| 16 | README does not say why routes are in Portuguese (blind) | low | Rejected: new content that story 2.3 would remove |
+| 17 | Subscription detector sentence hard to read (blind) | low | Patched |
+| 18 | README and `.env.example` keep the couple's details (blind) | low | Deferred: already public in Portuguese; the wording is the owner's decision |
+| 19 | Strategy says `tests` is required before the switch (intent) | false | The switch comes before the merge, so the text is true when it reaches `develop` |
+| 20 | Non-numeric `PLUGGY_DAYS` (edge) | low | Deferred with 6: carried over from the old script |
+| 21 | `Retry-After` as a date (edge) | low | Deferred with 6: carried over |
+| 22 | More than 100 pages truncated silently (edge) | low | Deferred with 6: carried over |
+| 23 | Null description aborts the run (edge) | low | Deferred with 6: carried over |
+| 24 | Saved JSON keys change (intent) | false | Declared in the approved plan; nothing reads them |
+| 25 | GitHub-side proof missing (intent) | false | Owner steps, not started by design |
+
 ## Design Notes
 
-- **Guard fallback.** CI runs the base branch's guard, looked up by file name. This PR's base has no file with the new name, so CI uses the PR's copy and warns. The same happens once more on the first release PR to `main`. Looking up the old name too is no fix: the old guard exempts only the old test path and would fail on the renamed test. For both PRs, run the base branch's old guard by hand with `--diff`.
+- **Guard fallback.** CI runs the base branch's guard, looked up by file name. This PR's base has no file with the new name, so CI uses the PR's copy and warns. The same happens on the first release PR to `main`, which has no guard under any name (corrected after review). Looking up the old name too is no fix: the old guard exempts only the old test path and would fail on the renamed test. For both PRs, run the guard from `88364c0` by hand with `--diff`.
 - **Required-check switch.** From the first push until the switch, the PR shows `testes` as never reported. That is expected and is why the switch comes before the merge.
 
 ## Verification
