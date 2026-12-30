@@ -138,3 +138,15 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 **Manual checks:**
 - Old and new README side by side: nothing lost.
 - CI job summary: warning and coverage table present, run under 5 minutes.
+
+**GitHub results (2026-12-30):**
+
+| Proof | Result |
+| --- | --- |
+| CI on PR 15 (run 52759672132, commit `0f0f2f6`) | `tests` green in 14 s; 65 of 65 pass, none skipped; no secrets found; coverage unchanged |
+| E02-REQ-15c, changed checks | The warning listed `ci.yml` and the three renamed check scripts; the expected guard fallback warning also appeared |
+| Required check | Switched from `testes` to `tests` on `develop` and `main` with the owner's approval; no other protection setting changed; it applies to administrators too |
+| E02-REQ-15a, private file (PR 16, run 52766224612) | Private-path guard step red, naming `.env.fake`; required check `tests` failed; closed without merging, branch deleted |
+| E02-REQ-15b, failing test (PR 17, run 52766231954) | Test step red: only the throwaway test failed, the other 65 passed; required check `tests` failed; closed without merging, branch deleted |
+
+Still open from the owner steps: the merge, and `PLUGGY_DAYS` in the owner's `.env` if that line is in use.
