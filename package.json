@@ -13,8 +13,8 @@
     "sincronizar": "curl -s -X POST http://localhost:8787/api/sincronizar",
     "test": "node --test test/*.test.js",
     "test:coverage": "node scripts/coverage.mjs",
-    "testar-pluggy": "node scripts/testar-pluggy.mjs",
-    "testar-pluggy:detalhes": "node scripts/testar-pluggy.mjs --detalhes"
+    "try-pluggy": "node scripts/try-pluggy.mjs",
+    "try-pluggy:details": "node scripts/try-pluggy.mjs --details"
   },
   "devDependencies": {
     "wrangler": "^4.171.1"
