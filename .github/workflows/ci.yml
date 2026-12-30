@@ -38,7 +38,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         shell: bash
         run: |
-          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guard-|varrer-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
+          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guard-|scan-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
           if [ -n "$alterados" ]; then
             echo "::warning::This PR changes the CI checks; review them before merging: $(echo $alterados)"
             { echo '## This PR changes the CI checks'; echo '```'; echo "$alterados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -73,8 +73,8 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          node scripts/varrer-segredos.mjs .
-          node scripts/varrer-segredos.mjs --git "origin/$BASE_REF..HEAD" .
+          node scripts/scan-secrets.mjs .
+          node scripts/scan-secrets.mjs --git "origin/$BASE_REF..HEAD" .
 
       - name: Tests with coverage (E01-REQ-01 to -04, -07)
         shell: bash
