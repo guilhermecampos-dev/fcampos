@@ -59,13 +59,13 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `scripts/coverage.mjs`, `test/coverage.test.js`, `package.json`, `ci.yml` -- rename and translate the coverage check -- first complete path from command to CI
-- [ ] `scripts/guard-private-files.mjs`, `test/guard-private-files.test.js`, `test/helper-git.js`, `ci.yml` -- rename and translate the guard, `--tests` and the shared helper, in one commit
-- [ ] `scripts/scan-secrets.mjs`, `test/scan-secrets.test.js`, `ci.yml` -- rename and translate the secret scan
-- [ ] `scripts/try-pluggy.mjs`, `package.json`, `.env.example` -- rename and translate; `PLUGGY_DAYS`, `--details`
-- [ ] `.github/workflows/ci.yml` -- job `tests`, changed-checks pattern with the new names, English variables
-- [ ] `package.json`, `.gitignore`, `.env.example` -- `db:migrate`, `sync`, description, comments; ignored paths unchanged
-- [ ] `README.md` -- English, with every section, table row and step kept
+- [x] `scripts/coverage.mjs`, `test/coverage.test.js`, `package.json`, `ci.yml` -- rename and translate the coverage check -- first complete path from command to CI
+- [x] `scripts/guard-private-files.mjs`, `test/guard-private-files.test.js`, `test/helper-git.js`, `ci.yml` -- rename and translate the guard, `--tests` and the shared helper, in one commit
+- [x] `scripts/scan-secrets.mjs`, `test/scan-secrets.test.js`, `ci.yml` -- rename and translate the secret scan
+- [x] `scripts/try-pluggy.mjs`, `package.json`, `.env.example` -- rename and translate; `PLUGGY_DAYS`, `--details`
+- [x] `.github/workflows/ci.yml` -- job `tests`, changed-checks pattern with the new names, English variables
+- [x] `package.json`, `.gitignore`, `.env.example` -- `db:migrate`, `sync`, description, comments; ignored paths unchanged
+- [x] `README.md` -- English, with every section, table row and step kept
 - [ ] `AGENTS.md`, `docs/test-strategy.md` -- new names; the language rule says what is already in English; record the release-PR fallback below
 - [ ] Owner steps, in order (the implementer stops before this task: local commits only, no push, no GitHub change) -- push and PR; green `tests`; switch the required check; two throwaway PRs; close them; review and merge
 
@@ -79,6 +79,8 @@ context: [_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/
 ## Implementation Notes
 
 - 2026-12-30: the owner approved this plan in chat ("Aprovar e continuar").
+- 2026-12-30: implemented locally in small commits, except `AGENTS.md`: the harness blocked the call that edited it, so `docs/test-strategy.md` is done and the two commands and the language rule in `AGENTS.md` are pending. Nothing was pushed.
+- 2026-12-30, checks: `npm test` 65 tests, 63 pass, 0 fail, 2 skipped (no gitleaks locally), same titles as before; coverage 95.79% for `src/pluggy.js` and 100% for the other four; the guard from `develop` run by hand with `--diff origin/develop`: OK; the new guard with `--tests` and `--diff`: OK; ignored paths identical; `try-pluggy` against a local fake server: same terminal output and requests as the old script in 20 runs (10 scenarios, with and without details); `db:migrate` and `sync` ran in a scratch copy with no secrets.
 
 ## Plan Change Log
 
