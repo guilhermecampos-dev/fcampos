@@ -2,15 +2,15 @@
   "name": "fcampos",
   "version": "0.1.0",
   "private": true,
-  "description": "FCampos: finanças do casal com dados automáticos via Meu Pluggy",
+  "description": "FCampos: a couple's finances, with automatic data through Meu Pluggy",
   "type": "module",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
     "dev": "wrangler dev --test-scheduled",
-    "db:migrar": "wrangler d1 migrations apply fcampos --local",
-    "sincronizar": "curl -s -X POST http://localhost:8787/api/sincronizar",
+    "db:migrate": "wrangler d1 migrations apply fcampos --local",
+    "sync": "curl -s -X POST http://localhost:8787/api/sincronizar",
     "test": "node --test test/*.test.js",
     "test:coverage": "node scripts/coverage.mjs",
     "try-pluggy": "node scripts/try-pluggy.mjs",
