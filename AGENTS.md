@@ -25,8 +25,8 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 ## Running and verifying
 
 - Run tests with `npm test`; `node --test test/` fails with MODULE_NOT_FOUND here.
-- Before `npm run dev`, apply migrations with `npm run db:migrar` (local D1 only) and create `.dev.vars` from the `PLUGGY_` lines of `.env` (README).
-- With the dev server up, `npm run sincronizar` pulls real data; prefer the tests or a mocked `fetchImpl` while iterating.
+- Before `npm run dev`, apply migrations with `npm run db:migrate` (local D1 only) and create `.dev.vars` from the `PLUGGY_` lines of `.env` (README).
+- With the dev server up, `npm run sync` pulls real data; prefer the tests or a mocked `fetchImpl` while iterating.
 
 ## Conventions that differ from defaults
 
@@ -36,7 +36,7 @@ Personal finance web app for a couple, fed automatically by Brazilian Open Finan
 - Bill payments (fatura, the credit card bill) and transfers between the owner's own accounts are neither spending nor income; refunds (estorno) reduce spending; yields (rendimentos) stay out of income.
 - Sync must never overwrite user-owned columns (`pessoa`, `categoria_manual`, `observacao`, `apelido`, `visao`).
 - Every value interpolated into HTML in `public/app.js` goes through `esc()`.
-- Identifiers are in Portuguese until the planned English-translation story (E02) lands; until then match the file you are editing. New code comments and new test titles are in English; existing Portuguese comments and test titles stay as they are until E02.
+- Already in English (E02 story 1): the npm commands, `scripts/`, the tests of those scripts with `test/helper-git.js`, the CI workflow and `README.md`; keep them in English. Still in Portuguese until the later E02 stories: identifiers in `src/`, `public/`, `migrations/`, `wrangler.toml` and the other tests and helpers; there, match the file you are editing. New code comments and new test titles are in English; existing Portuguese comments and test titles stay until their story. Text the couple reads, including the terminal output of `npm run try-pluggy`, stays in Portuguese.
 
 ## Known pitfalls
 
