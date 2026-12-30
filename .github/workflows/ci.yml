@@ -38,7 +38,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         shell: bash
         run: |
-          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guarda-|varrer-|cobertura)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
+          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guarda-|varrer-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
           if [ -n "$alterados" ]; then
             echo "::warning::This PR changes the CI checks; review them before merging: $(echo $alterados)"
             { echo '## This PR changes the CI checks'; echo '```'; echo "$alterados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -78,7 +78,7 @@ jobs:
 
       - name: Tests with coverage (E01-REQ-01 to -04, -07)
         shell: bash
-        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/cobertura.txt"
+        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/coverage.txt"
 
       - name: Coverage summary (E01-REQ-03)
         if: always()
@@ -87,9 +87,9 @@ jobs:
           {
             echo '## Line coverage (floor 70% per file)'
             echo '```'
-            if [ -f "$RUNNER_TEMP/cobertura.txt" ]; then
-              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //'
-              grep -E '^coverage: |^. (tests|pass|fail|skipped) ' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //' || true
+            if [ -f "$RUNNER_TEMP/coverage.txt" ]; then
+              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/coverage.txt" | sed 's/^. //'
+              grep -E '^coverage: |^. (tests|pass|fail|skipped) ' "$RUNNER_TEMP/coverage.txt" | sed 's/^. //' || true
             else
               echo 'The test step did not run.'
             fi
