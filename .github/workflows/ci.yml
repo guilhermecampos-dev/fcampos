@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   # One job, one required check name for branch protection (E01-REQ-14).
-  testes:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5 # E01-REQ-12
     env:
@@ -38,10 +38,10 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         shell: bash
         run: |
-          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guard-|scan-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
-          if [ -n "$alterados" ]; then
-            echo "::warning::This PR changes the CI checks; review them before merging: $(echo $alterados)"
-            { echo '## This PR changes the CI checks'; echo '```'; echo "$alterados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          changed=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guard-|scan-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
+          if [ -n "$changed" ]; then
+            echo "::warning::This PR changes the CI checks; review them before merging: $(echo $changed)"
+            { echo '## This PR changes the CI checks'; echo '```'; echo "$changed"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # The guard runs as the base branch has it, so a PR cannot loosen the guard that judges it.
@@ -63,10 +63,10 @@ jobs:
 
       - name: Install gitleaks
         run: |
-          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLo "$RUNNER_TEMP/$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$arquivo"
-          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$arquivo" | sha256sum --check --strict
-          tar -xzf "$RUNNER_TEMP/$arquivo" -C "$RUNNER_TEMP" gitleaks
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Secret scan (E01-REQ-15)
