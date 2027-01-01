@@ -59,7 +59,7 @@ GitHub Actions runs the test suite with coverage on every pull request to `devel
 | E01-REQ-06 | Synthetic PR diff: `.env` added, `data/x.json` modified, `notes.json` renamed to `data/z.json`, `data/w.json` renamed to `notes2.json`, `data/old.json` deleted, `.env.example` and `test/fixtures/data/y.json` added | Guard flags only `.env`, `data/x.json`, `data/z.json` and `notes2.json`; the deletion passes; nothing is committed | Automated test of the guard script |
 | E01-REQ-15 | Temporary file holding the scanner's documented sample key, created at test time and never committed | The exact command CI runs reports a finding | Automated test |
 | E01-REQ-07a to -07f | Synthetic transactions for each money rule | Each rule's test passes | Automated tests |
-| E01-REQ-07g | Same-person deposit from the owner's Inter into C6 | Test passes while asserting today's value (`transferencia_interna`); its name says "known gap INV-17, fixed by E04" | Automated test |
+| E01-REQ-07g | Same-person deposit from an account outside FCampos into C6 | Test passes while asserting today's value (`transferencia_interna`); its name says "known gap INV-17, fixed by E04" | Automated test |
 | E01-REQ-12 | CI run timing | Test job finishes under 5 minutes | CI run log |
 | E01-REQ-13 | Test strategy document | Each ID and invariant names its test; INV-17 names the known-gap test | Review in the PR |
 

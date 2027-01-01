@@ -14,3 +14,4 @@
 - source_plan: `_bmad-output/initiative-fcampos-for-two/tickets/epic-english-codebase/tickets/story-commands-ci-checks-and-readme-are-in-english-plan.md`
   summary: Decide whether `README.md` and `.env.example` should keep the couple's own details (holder's name, each partner's bank) or use neutral wording.
   evidence: The text is in a public repository and the product is meant for any household; it was translated as it stood.
+  resolved: 2027-01-01 — owner chose neutral wording in every current file, not only the README. Bank names stay only as examples in tests and in the documents that describe them.

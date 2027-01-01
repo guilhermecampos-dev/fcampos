@@ -40,7 +40,7 @@ Inherited from the parent. E02 changes none of them: each one holds, or stays pi
 - **INV-8 — Partner's edit wins:** IF a partner changed a transaction's category, assigned person or note, THEN the sync shall keep that change.
 - **INV-11 — No session, no data:** IF a request has no valid session, THEN FCampos shall return no financial data.
 - **INV-14 — Never fake zeros:** IF a bank or Pluggy is unavailable, THEN FCampos shall keep showing the last synced data instead of zeros or an empty screen.
-- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into C6 from an account outside FCampos (Inter, BRB) as income, whatever the sending CPF.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into the shared account from an account outside FCampos as income, whatever the sending CPF.
 
 ## Requirements
 

@@ -9,7 +9,7 @@ import { classificar, paraCentavos } from '../src/classificar.js';
 
 const CONTA = { id: 'conta', type: 'BANK' };
 const C6 = { id: 'c6', type: 'BANK' };
-// XP is connected to FCampos; Inter and BRB are not (INV-17).
+// Example banks: in these tests XP is connected to FCampos and Inter is not (INV-17).
 const XP = { id: 'xp', type: 'BANK' };
 const CARTAO = { id: 'cartao', type: 'CREDIT' };
 const tx = (extra) => ({ id: 'x', accountId: 'conta', date: '2026-12-04T15:00:00.000Z', status: 'POSTED', ...extra });
