@@ -16,7 +16,7 @@ Release 1 of FCampos: the couple follows their money every day from an app insta
 
 ## Outcome
 
-Guilherme and his wife run bills, balances, alerts and the month-end review from FCampos instead of a spreadsheet, on code a senior QA would sign off on (OKR-1 to OKR-8).
+The couple runs bills, balances, alerts and the month-end review from FCampos instead of a spreadsheet, on code a senior QA would sign off on (OKR-1 to OKR-8).
 
 ## OKRs
 
@@ -25,9 +25,9 @@ Objective 1 — The couple runs their money from FCampos, not from spreadsheets.
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Children |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **OKR-1 — Spreadsheet retired** | Consecutive months of bills handled only in FCampos | 0 (Excel) | 1 month | 2 months | 3 months and the spreadsheet deleted | Owner confirms at each month-end review | E05 |
-| **OKR-2 — Both partners use it** | Days per week the wife opens the app | 0 | 2 | 4 | Every day | Per-user access log, read weekly | E03, E04 |
+| **OKR-2 — Both partners use it** | Days per week the second partner opens the app | 0 | 2 | 4 | Every day | Per-user access log, read weekly | E03, E04 |
 | **OKR-3 — Bills check themselves** | Share of paid bills the app checked off with no manual fix | n/a | 70% | 90% | 98% | Monthly count of automatic vs manual checks | E05 |
-| **OKR-4 — Totals match the bank** | Monthly spending difference vs bank statements (C6 + Mercado Pago card) | not measured | ≤ R$ 10 | ≤ R$ 1 | Exact for 3 months in a row | Owner reconciles once a month | E04 |
+| **OKR-4 — Totals match the bank** | Monthly spending difference vs bank statements (shared account + credit card) | not measured | ≤ R$ 10 | ≤ R$ 1 | Exact for 3 months in a row | Owner reconciles once a month | E04 |
 | **OKR-5 — Alerts arrive** | Transactions alerted within 1 h after the sync that brought them | n/a | 95% | 99% | 100% | Alert log vs synced transactions, weekly | E06 |
 | **OKR-6 — Rules covered** | Line coverage of business-rule code in `src/` | not measured (10 tests) | 70% | 85% | 95% plus a mutation-testing score | CI coverage report on every PR | E01, E02 |
 | **OKR-7 — Journeys proven** | Journeys UJ-1, UJ-2, UJ-3, UJ-4 with a passing end-to-end test in CI | 0 of 4 | 3 of 4 | 4 of 4 | 4 of 4 on phone and desktop sizes | CI run on every PR | E08 |
@@ -39,11 +39,11 @@ Counter-metrics: alert opt-outs per month (OKR-5); full test-suite run time unde
 
 | ID | Capability | Owning Epics | OKRs Moved |
 |---|---|---|---|
-| **CAP-1** | **Bank sync and connection health** — pull C6, Mercado Pago card and XP data; warn on stale data and expiring access | E04, E06 | OKR-4, OKR-5 |
+| **CAP-1** | **Bank sync and connection health** — pull shared account, credit card and savings account data; warn on stale data and expiring access | E04, E06 | OKR-4, OKR-5 |
 | **CAP-2** | **Classification** — one rule set for spending, income, bills, refunds, yields; "to review" when unsure | E01, E02, E04 | OKR-4, OKR-6 |
-| **CAP-3** | **Accounts and balances** — per-account views, spend-left, discreet mode, Mercado Pago checking hidden | E04 | OKR-2, OKR-4 |
+| **CAP-3** | **Accounts and balances** — per-account views, spend-left, discreet mode, non-member account hidden | E04 | OKR-2, OKR-4 |
 | **CAP-4** | **Household access** — installable home-screen app and responsive web for signed-in members only | E03 | OKR-2 |
-| **CAP-5** | **Bills checklist** — fixed and Mercado Pago bills, checked off automatically | E05 | OKR-1, OKR-3 |
+| **CAP-5** | **Bills checklist** — fixed and card bills, checked off automatically | E05 | OKR-1, OKR-3 |
 | **CAP-6** | **Alerts** — every transaction and every problem, by email, to both partners | E06 | OKR-5 |
 | **CAP-7** | **Month-end review** — spending by category, category limits, PDF, day-1 summary email | E07 | OKR-1, OKR-4 |
 | **CAP-8** | **Automated quality** — unit and API tests, coverage, CI on every PR | E01, E02 | OKR-6, OKR-8 |
@@ -57,10 +57,10 @@ Every epic inherits these. Each one becomes at least one automated test.
 - **INV-1 — Integer cents:** FCampos shall store and compute every amount as integer cents.
 - **INV-2 — One rule set:** Every screen, alert, report and export shall classify transactions with the same classification rules.
 - **INV-3 — Not spending:** FCampos shall exclude bill payments (fatura) and transfers between two connected accounts from spending and from income.
-- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into C6 from an account outside FCampos (Inter, BRB) as income, whatever the sending CPF.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into the shared account from an account outside FCampos as income, whatever the sending CPF.
 - **INV-4 — Refunds and yields:** FCampos shall subtract refunds (estorno) from spending and keep yields (rendimentos) out of income.
 - **INV-5 — Report adds up:** The month-end report total shall equal the sum of the transactions the report lists.
-- **INV-6 — Mother's money stays out:** FCampos shall not show the Mercado Pago checking account, or any of its transactions, on any screen, total, alert, report or export. The money there belongs to the owner's mother.
+- **INV-6 — Non-member money stays out:** FCampos shall not show an account hidden because its money belongs to someone outside the household, or any of its transactions, on any screen, total, alert, report or export.
 - **INV-7 — Read only:** FCampos shall never move money, pay a bill or write anything at a bank or at Pluggy.
 
 **Categories**

@@ -6,17 +6,17 @@ A finance app for a couple, with data arriving automatically from the banks thro
 
 | Source | Holder | In the app |
 |---|---|---|
-| C6, shared account (debit + Pix from both) | Guilherme | **Casa** (household) view |
-| Mercado Pago credit card (streaming and subscriptions) | Guilherme | **Assinaturas** (subscriptions) view |
-| Inter (his) and BRB (hers) | each their own | Outside the app; only the transfer to C6 shows up, as income |
+| Shared account (debit + Pix from both) | Account holder | **Casa** (household) view |
+| Credit card (streaming and subscriptions) | Account holder | **Assinaturas** (subscriptions) view |
+| Each partner's own account | Each partner | Outside the app; only the transfer to the shared account shows up, as income |
 
-Everything is under the holder's CPF (Brazilian taxpayer ID) → free personal use of Meu Pluggy (up to 5 connections, refreshed every 24 h).
+Every connected account is under the holder's CPF (Brazilian taxpayer ID) → free personal use of Meu Pluggy (up to 5 connections, refreshed every 24 h).
 
 Still open:
-- Confirm with C6 whether the guest on the shared account can have their own debit card.
+- Confirm with the bank whether the guest on the shared account can have their own debit card.
 - Test whether the API shows **who** made each Pix/purchase on the shared account.
-- Test whether C6 works with Meu Pluggy (once the account exists).
-- The Mercado Pago bill paid from C6 must not be counted twice.
+- Test whether the shared account's bank works with Meu Pluggy (once the account exists).
+- The card bill paid from the shared account must not be counted twice.
 
 ## Stage 2: app foundation (backend)
 
@@ -101,7 +101,7 @@ The goal is to see what the API really delivers before building the app.
 
 ### What you do (once)
 
-1. Create your account at **https://meu.pluggy.ai** and connect the **Mercado Pago card** (and Inter, if you want to compare it with an account statement). Each bank asks for authorization in its own app.
+1. Create your account at **https://meu.pluggy.ai** and connect your **card** (and a checking account, if you want to compare it with an account statement). Each bank asks for authorization in its own app.
 2. Sign in at **https://dashboard.pluggy.ai** with the same account.
 3. In **Customização → Conectores** (Customization → Connectors), look for `MeuPluggy` and confirm that it is active (tab *Conectores Diretos* (Direct Connectors), group *Pessoal* (Personal)).
 4. In **Aplicações → your application → Demo** (Aplicações: Applications), click **Conectar Conta** (Connect Account), choose **MeuPluggy** (not the bank, not Sandbox) and sign in with your Meu Pluggy account.
@@ -131,14 +131,14 @@ npm run try-pluggy:details
 
 The tryout only reads data, and its output is in Portuguese. It shows, per account: how many transactions came, whether they come with a category, the name of the Pix payer/receiver, the card's last digits, operation types and possible recurring subscriptions. The raw data stays in `data/` (outside git) for analysis.
 
-### Result of the first tryout (2026-12-07, Mercado Pago, 90 days)
+### Result of the first tryout (2026-12-07, one bank, 90 days)
 
 It worked on the free path. One MeuPluggy item brought 2 accounts (checking account + card). The consent is valid for 1 year.
 
 - **Pluggy's category came in 100%** of the transactions, even on the free plan (in English: "Food delivery", "Digital services", "Same person transfer"…). It can be translated/mapped.
-- **Card:** each purchase carries the **card's last digits** (physical and virtual cards appear separately) and **installments** (`parcela 3/5`, installment 3 of 5), including the **future installments** already posted with a date. This makes it possible to separate purchases by card (e.g. the wife's additional card) and to project bills.
+- **Card:** each purchase carries the **card's last digits** (physical and virtual cards appear separately) and **installments** (`parcela 3/5`, installment 3 of 5), including the **future installments** already posted with a date. This makes it possible to separate purchases by card (e.g. an additional card) and to project bills.
 - **Pix:** the receiver's name comes in ~18% (companies); the payer never came. For Pix between people, the name is only in the **description** ("Pix enviado Fulano", Pix sent to So-and-so).
-- **Noise:** the Mercado Pago account has dozens of `RESGATE_APLIC_FINANCEIRA` (investment redemption) and daily "Rendimentos" (yields), because the balance earns yields automatically. The app needs to hide/group these.
+- **Noise:** the checking account has dozens of `RESGATE_APLIC_FINANCEIRA` (investment redemption) and daily "Rendimentos" (yields), because the balance earns yields automatically. The app needs to hide/group these.
 - **Double bill:** the payment appears on the account ("Pagamento de fatura", bill payment) and on the card ("Pagamento recebido", payment received). It must not count as spending.
 - **Sign of the amounts:** on the account, an outflow is negative; on the card, a purchase is positive and a payment is negative.
 - The script's **subscription detector** still mistakes installments for subscriptions and is confused by name variations (e.g. `MERCADOLIVRE*MERC`). The app's version should use `totalInstallments` to separate installments.

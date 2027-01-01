@@ -462,7 +462,7 @@ async function abrirTransacao(id) {
       <h2>${esc(nomeBonito(t.contraparte || t.descricao))}</h2>
       <p class="detalhe" style="margin:0 0 16px">${esc(t.descricao)}<br>${esc(dataLonga(t.data))} · <strong class="num">${reais(t.valor_centavos)}</strong> · ${esc(t.conta)}${t.cartao_final ? ' •' + esc(t.cartao_final) : ''}</p>
       <div class="campo"><label for="f-pessoa">De quem é</label>
-        <input id="f-pessoa" name="pessoa" list="f-pessoas" value="${esc(t.pessoa || '')}" placeholder="Ex.: Guilherme, Esposa, Casa"></div>
+        <input id="f-pessoa" name="pessoa" list="f-pessoas" value="${esc(t.pessoa || '')}" placeholder="Ex.: Ana, Bruno, Casa"></div>
       <datalist id="f-pessoas"><option value="Casa"></datalist>
       <div class="campo"><label for="f-categoria">Categoria</label>
         <input id="f-categoria" name="categoria" list="f-categorias" value="${esc(t.categoria || '')}"></div>

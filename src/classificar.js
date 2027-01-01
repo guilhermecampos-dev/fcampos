@@ -72,7 +72,7 @@ export function categoriaEmPortugues(categoryId, category) {
 /**
  * Natureza do lançamento, que decide se ele conta como gasto/receita:
  *  - pagamento_fatura e transferencia_interna: dinheiro mudando de bolso, não é gasto nem receita.
- *  - rendimento: separado das receitas para não poluir (o Mercado Pago gera um por dia).
+ *  - rendimento: separado das receitas para não poluir (há conta que gera um por dia).
  *  - estorno: devolução; abate dos gastos.
  */
 export function natureza(t, valorCentavos) {

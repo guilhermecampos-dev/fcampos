@@ -41,7 +41,7 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 - **INV-8 — Partner's edit wins:** IF a partner changed a transaction's category, assigned person or note, THEN the sync shall keep that change.
 - **INV-11 — No session, no data:** IF a request has no valid session, THEN FCampos shall return no financial data.
 - **INV-14 — Never fake zeros:** IF a bank or Pluggy is unavailable, THEN FCampos shall keep showing the last synced data instead of zeros or an empty screen.
-- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into C6 from an account outside FCampos (Inter, BRB) as income, whatever the sending CPF.
+- **INV-17 — Partner deposits are income:** FCampos shall count money that either partner moves into the shared account from an account outside FCampos as income, whatever the sending CPF.
 
 ## Requirements
 
@@ -92,7 +92,7 @@ Inherited from the parent. E01 tests the ones that apply to today's code; INV-17
 
 - Open question: OQ-4 test stack (runner, coverage, API test harness, mutation tool) — PRD assigns it to Winston at the start of E01; proposed as a hitl decision inside S1.
 - Assumption: INV-11 is proven against today's access rule (localhost only, or `API_TOKEN` when set) until E03 adds sign-in.
-- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own Inter or BRB account into C6 would count as neither income nor spending. A second cause: the `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into C6 described "Pagamento recebido" becomes a bill payment. Settled by the next Decision.
+- Source conflict: INV-17 (and the "connected accounts" scope of INV-3) vs `natureza()` in `src/classificar.js` — today any transfer Pluggy tags as same-person (category `04000000`) is an internal transfer, so a deposit from the owner's own account at another bank into the shared account would count as neither income nor spending. A second cause: the `/pagamento recebido/` match in `natureza()` applies to every account type, so a Pix into the shared account described "Pagamento recebido" becomes a bill payment. Settled by the next Decision.
 - Decision: 2026-12-22 — E01-REQ-04, E01-REQ-06 and story 1's E01-REQ-07f now state what was built (retrospective F10, action A7). The main INV-17 known-gap test may stay green after E04's fix, so E04 updates it instead of waiting for it to turn red (F1); this corrects the next Decision.
 - Decision: 2026-12-08 — E01 adds no behavior. A known-gap test asserts today's wrong result and names E04 in its title, so CI stays green and E04's fix turns it red, forcing the update. Story 1 pins INV-17; story 2 pins the INV-8 and INV-14 gaps.
 - Decision: 2026-12-08 — "business-rule files" means `src/classificar.js`, `src/assinaturas.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js`. Story 1's coverage scope is the first two; story 2 adds the other three, and the 70% floor then applies to all five.
