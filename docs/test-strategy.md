@@ -8,22 +8,22 @@ How FCampos proves its money rules and keeps private data out of the repository.
 | --- | --- | --- |
 | Unit | Pure business rules: classification (`src/classificar.js`) and subscription detection (`src/assinaturas.js`) | `test/classificar.test.js`, `test/regras-dinheiro.test.js` |
 | Integration | The sync (`src/sync.js`), the Pluggy client (`src/pluggy.js`) and the Worker API (`src/index.js`) against a local D1 with every migration applied and a recording fake of Pluggy; no network | `test/sync.test.js`, `test/pluggy.test.js`, `test/api.test.js`, helpers `test/ajuda-d1.js` and `test/ajuda-pluggy.js` |
-| Repository guards | No private files in any commit of a PR, no private reads in tests, no secrets in the tree or in any commit of the PR | `scripts/guarda-arquivos-privados.mjs`, `scripts/varrer-segredos.mjs` and their tests |
-| CI | Runs all of the above on every pull request to `develop` or `main` | `.github/workflows/ci.yml`, job `testes` |
+| Repository guards | No private files in any commit of a PR, no private reads in tests, no secrets in the tree or in any commit of the PR | `scripts/guard-private-files.mjs`, `scripts/scan-secrets.mjs` and their tests |
+| CI | Runs all of the above on every pull request to `develop` or `main` | `.github/workflows/ci.yml`, job `tests` |
 
 Not covered yet: browser tests (E08); sign-in and sessions (E03).
 
 ## Tools (OQ-4, decided 2026-12-10)
 
 - Runner: Node's built-in `node:test`; no test dependencies to install.
-- Coverage: Node's built-in coverage (`--experimental-test-coverage`) with an lcov report, on Node 22.22.3 pinned in CI. `scripts/cobertura.mjs` (`npm run test:coverage`) runs the tests and enforces the 70% line floor per file.
-- Secret scanner: gitleaks v8.30.1, always through `scripts/varrer-segredos.mjs`, which CI and the E01-REQ-15 tests both run. CI scans the tree (`gitleaks dir`) and every commit of the PR (`gitleaks git`, merges against their first parent), with `--ignore-gitleaks-allow` so a change cannot silence its own finding. CI installs it with a SHA-256 check.
+- Coverage: Node's built-in coverage (`--experimental-test-coverage`) with an lcov report, on Node 22.22.3 pinned in CI. `scripts/coverage.mjs` (`npm run test:coverage`) runs the tests and enforces the 70% line floor per file.
+- Secret scanner: gitleaks v8.30.1, always through `scripts/scan-secrets.mjs`, which CI and the E01-REQ-15 tests both run. CI scans the tree (`gitleaks dir`) and every commit of the PR (`gitleaks git`, merges against their first parent), with `--ignore-gitleaks-allow` so a change cannot silence its own finding. CI installs it with a SHA-256 check.
 - Local database: `node:sqlite` (Node 22.13+, no flag) behind `criarD1()` in `test/ajuda-d1.js`, which applies every file in `migrations/` in order and keeps D1's statement shape (`prepare().bind()` then `run`, `first`, `all`, and a transactional `batch`), so `src/` runs unchanged.
 - Pluggy: `pluggyFalso()` in `test/ajuda-pluggy.js`, passed as `fetchImpl` (or as the global `fetch` in `test/api.test.js`). It records every request and can fail any call with a chosen HTTP status; `somenteLeitura()` asserts every request is `POST /auth` or a `GET`. No test reaches the network.
 
 ## Coverage scope
 
-Line coverage is measured on the files listed in `ESCOPO` in `scripts/cobertura.mjs`: the five business-rule files `src/classificar.js`, `src/assinaturas.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js` (pinned by the E01-REQ-04 test in `test/cobertura.test.js`). Each file must reach 70% on its own, and a file missing from the report (no test imports it, or it was renamed) fails the run. The 429 retry in `src/pluggy.js` waits real seconds and is not tested. The CI job summary shows the coverage table and the per-file result for every run.
+Line coverage is measured on the files listed in `SCOPE` in `scripts/coverage.mjs`: the five business-rule files `src/classificar.js`, `src/assinaturas.js`, `src/sync.js`, `src/pluggy.js` and `src/index.js` (pinned by the E01-REQ-04 test in `test/coverage.test.js`). Each file must reach 70% on its own, and a file missing from the report (no test imports it, or it was renamed) fails the run. The 429 retry in `src/pluggy.js` waits real seconds and is not tested. The CI job summary shows the coverage table and the per-file result for every run.
 
 ## Test data
 
@@ -41,15 +41,15 @@ The builder may add breaks of its own, but they do not replace the independent o
 
 | ID | Requirement | Proven by |
 | --- | --- | --- |
-| E01-REQ-01 | Suite runs on every PR to `develop`/`main` | `.github/workflows/ci.yml` (`pull_request`, job `testes`); throwaway PR check |
-| E01-REQ-02 | A failing test turns the check red | `npm run test:coverage` exit code in job `testes`; throwaway PR with a failing test |
-| E01-REQ-14 | Red check blocks merge | Branch protection of `develop` and `main` requires `testes` (owner-approved setting) |
+| E01-REQ-01 | Suite runs on every PR to `develop`/`main` | `.github/workflows/ci.yml` (`pull_request`, job `tests`); throwaway PR check |
+| E01-REQ-02 | A failing test turns the check red | `npm run test:coverage` exit code in job `tests`; throwaway PR with a failing test |
+| E01-REQ-14 | Red check blocks merge | Branch protection of `develop` and `main` requires `tests` (owner-approved setting) |
 | E01-REQ-03 | Coverage published | "Coverage summary" step writes the coverage table to the job summary |
-| E01-REQ-04 | 70% line floor | `scripts/cobertura.mjs` (per file); `test/cobertura.test.js`: "E01-REQ-03: …" tests and "E01-REQ-04 OKR-6: the coverage scope is the five business-rule files…"; throwaway PR with tests removed |
+| E01-REQ-04 | 70% line floor | `scripts/coverage.mjs` (per file); `test/coverage.test.js`: "E01-REQ-03: …" tests and "E01-REQ-04 OKR-6: the coverage scope is the five business-rule files…"; throwaway PR with tests removed |
 | E01-REQ-05a | Synthetic fixtures only | A policy (Test data section above), not fully automated: enforced in part by the E01-REQ-05b guard and otherwise by PR review |
-| E01-REQ-05b | No private reads in tests | `test/guarda-arquivos-privados.test.js`: "E01-REQ-05b: …" tests; CI runs `--testes` with the base branch's copy of the guard |
-| E01-REQ-06 | No private files in a PR | `test/guarda-arquivos-privados.test.js`: "E01-REQ-06: …" tests; the script tests run it against temporary repositories; CI runs the base branch's copy with `--diff origin/<base>`, which checks every commit of the PR, merge commits against their first parent |
-| E01-REQ-15 | No secrets | `test/varrer-segredos.test.js`: "E01-REQ-15: …" tests (tree, and a key added then removed in history); CI runs the same script on the tree and on the PR's commits |
+| E01-REQ-05b | No private reads in tests | `test/guard-private-files.test.js`: "E01-REQ-05b: …" tests; CI runs `--tests` with the base branch's copy of the guard |
+| E01-REQ-06 | No private files in a PR | `test/guard-private-files.test.js`: "E01-REQ-06: …" tests; the script tests run it against temporary repositories; CI runs the base branch's copy with `--diff origin/<base>`, which checks every commit of the PR, merge commits against their first parent |
+| E01-REQ-15 | No secrets | `test/scan-secrets.test.js`: "E01-REQ-15: …" tests (tree, and a key added then removed in history); CI runs the same script on the tree and on the PR's commits |
 | E01-REQ-07a | Integer cents | `test/regras-dinheiro.test.js`: "E01-REQ-07a INV-1: …" (two tests) |
 | E01-REQ-07b | Bill payments | `test/regras-dinheiro.test.js`: "E01-REQ-07b INV-3: …" |
 | E01-REQ-07c | Own transfers, investment applications and redemptions | `test/regras-dinheiro.test.js`: "E01-REQ-07c INV-3: …" (two tests; the second classifies investments by `operationType` alone) |
@@ -68,7 +68,7 @@ The builder may add breaks of its own, but they do not replace the independent o
 | E01-REQ-10e | A failed sync is recorded | Every "E01-REQ-10…/e" test checks the last `sincronizacoes` row (`ok = 0`, `erro` names the call and the status); `test/sync.test.js`: "E01-REQ-10e: a sync with no configured item …" |
 | E01-REQ-11a | With a token set, no token, no data | `test/api.test.js`: "E01-REQ-11a INV-11: …" (no header, wrong token, other scheme, raw token, lowercase scheme, from localhost too, on every data route, every write route and `POST /api/sincronizar`; a refused write changes nothing and a refused sync calls no Pluggy; right token gets data) |
 | E01-REQ-11b | With no token set, only localhost | `test/api.test.js`: "E01-REQ-11b INV-11: …" (every data route, every write route and `POST /api/sincronizar` refused off localhost) and the two "E01-REQ-11b: positive control, …" tests (read and write routes on localhost) |
-| E01-REQ-12 | Under 5 minutes | `timeout-minutes: 5` on job `testes`; CI run log |
+| E01-REQ-12 | Under 5 minutes | `timeout-minutes: 5` on job `tests`; CI run log |
 | E01-REQ-13 | Strategy and traceability | This document |
 
 Three behaviors have no E01 requirement and are tested because E02 renames the sync code: an account with more transactions than one write batch (50) is stored whole; every connected item is read, not only the first; and an item with an expired authorization does not stop the items after it (`test/sync.test.js`: the three "Sync: …" tests).
@@ -94,6 +94,7 @@ Three behaviors have no E01 requirement and are tested because E02 renames the s
 - **INV-14, not pinned yet, fixed by E04.** Three more paths lose stored data, and no test covers the loss: an incomplete transaction list is trusted as complete and stored pending rows are deleted; a transaction without an amount is stored as `0`, also over a correct amount; an account without a balance replaces the stored balance with `null`. E04 pins each one before fixing it (E04 epic, Notes).
 - **Accounts are written before transactions are read.** On a transactions failure the account row has already been rewritten (`atualizado_em` moves); E01-REQ-10a and E01-REQ-10b check that it holds Pluggy's new balance and that nothing else in `contas` changed.
 - **A PR can still edit the workflow that judges it.** The private-path guard runs from the base branch, and changes to the check scripts, workflows or gitleaks config are flagged in the run, but the workflow file itself comes from the PR. This guards against accidental loosening, not a hostile PR; review flagged changes before merging.
+- **The guard falls back to the PR's own copy when the base branch has none under its name.** CI looks the guard up by file name. E02 story 1 renamed it to `scripts/guard-private-files.mjs`, so its own PR to `develop` runs the PR's copy and shows a warning. The first release PR to `main` does the same, because `main` has no guard yet under any name. Looking up the old name too would not help: the old guard exempts only its test's old path and fails on the renamed test. For both PRs, save the last guard reviewed before the rename (`git show 88364c0:scripts/guarda-arquivos-privados.mjs`) outside the repository and run it by hand with `--diff origin/<base>`.
 - **Secrets committed before this story.** The PR history scan covers new commits only. Rotate any key that was ever committed.
 
 ## OKRs
@@ -108,12 +109,12 @@ Of PRs #1 to #13, seven have a review: #2, #3, #6, #10, #11, #12 and #13. AI age
 ## How to run
 
 ```sh
-npm test                                           # all tests (Node 22.13+, for node:sqlite)
-npm run test:coverage                              # tests + coverage with the 70% floor (Node 22.13+)
-node scripts/guarda-arquivos-privados.mjs --testes # private reads in test sources
-node scripts/guarda-arquivos-privados.mjs --diff develop # private paths in each commit since develop
-node scripts/varrer-segredos.mjs <dir>             # secret scan of a tree (needs gitleaks on PATH)
-node scripts/varrer-segredos.mjs --git develop..HEAD # secret scan of each commit since develop
+npm test                                             # all tests (Node 22.13+, for node:sqlite)
+npm run test:coverage                                # tests + coverage with the 70% floor (Node 22.13+)
+node scripts/guard-private-files.mjs --tests         # private reads in test sources
+node scripts/guard-private-files.mjs --diff develop  # private paths in each commit since develop
+node scripts/scan-secrets.mjs <dir>                  # secret scan of a tree (needs gitleaks on PATH)
+node scripts/scan-secrets.mjs --git develop..HEAD    # secret scan of each commit since develop
 ```
 
 The E01-REQ-15 tests are skipped locally when gitleaks is not installed; in CI (`CI` set) it fails instead of skipping. Do not run the secret scan on the repository root locally without reason: it reads the git-ignored `.env` and `.dev.vars` too (findings are redacted).

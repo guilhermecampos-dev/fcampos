@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   # One job, one required check name for branch protection (E01-REQ-14).
-  testes:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5 # E01-REQ-12
     env:
@@ -38,10 +38,10 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         shell: bash
         run: |
-          alterados=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guarda-|varrer-|cobertura)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
-          if [ -n "$alterados" ]; then
-            echo "::warning::This PR changes the CI checks; review them before merging: $(echo $alterados)"
-            { echo '## This PR changes the CI checks'; echo '```'; echo "$alterados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          changed=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -E '^(scripts/(guard-|scan-|coverage)|\.github/workflows/|(.*/)?\.gitleaks(\.toml|ignore)$)' || true)
+          if [ -n "$changed" ]; then
+            echo "::warning::This PR changes the CI checks; review them before merging: $(echo $changed)"
+            { echo '## This PR changes the CI checks'; echo '```'; echo "$changed"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # The guard runs as the base branch has it, so a PR cannot loosen the guard that judges it.
@@ -50,35 +50,35 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         shell: bash
         run: |
-          guarda=scripts/guarda-arquivos-privados.mjs
-          if git cat-file -e "origin/$BASE_REF:$guarda" 2>/dev/null; then
+          guard=scripts/guard-private-files.mjs
+          if git cat-file -e "origin/$BASE_REF:$guard" 2>/dev/null; then
             mkdir -p "$RUNNER_TEMP/base/scripts"
-            git show "origin/$BASE_REF:$guarda" > "$RUNNER_TEMP/base/$guarda"
-            guarda="$RUNNER_TEMP/base/$guarda"
+            git show "origin/$BASE_REF:$guard" > "$RUNNER_TEMP/base/$guard"
+            guard="$RUNNER_TEMP/base/$guard"
           else
-            echo "::warning::$BASE_REF has no private-path guard yet; running the PR's own copy."
+            echo "::warning::$BASE_REF has no $guard; running the PR's own copy. Also run the last reviewed guard by hand with --diff."
           fi
-          node "$guarda" --diff "origin/$BASE_REF"
-          node "$guarda" --testes
+          node "$guard" --diff "origin/$BASE_REF"
+          node "$guard" --tests
 
       - name: Install gitleaks
         run: |
-          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLo "$RUNNER_TEMP/$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$arquivo"
-          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$arquivo" | sha256sum --check --strict
-          tar -xzf "$RUNNER_TEMP/$arquivo" -C "$RUNNER_TEMP" gitleaks
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Secret scan (E01-REQ-15)
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          node scripts/varrer-segredos.mjs .
-          node scripts/varrer-segredos.mjs --git "origin/$BASE_REF..HEAD" .
+          node scripts/scan-secrets.mjs .
+          node scripts/scan-secrets.mjs --git "origin/$BASE_REF..HEAD" .
 
       - name: Tests with coverage (E01-REQ-01 to -04, -07)
         shell: bash
-        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/cobertura.txt"
+        run: npm run test:coverage 2>&1 | tee "$RUNNER_TEMP/coverage.txt"
 
       - name: Coverage summary (E01-REQ-03)
         if: always()
@@ -87,9 +87,9 @@ jobs:
           {
             echo '## Line coverage (floor 70% per file)'
             echo '```'
-            if [ -f "$RUNNER_TEMP/cobertura.txt" ]; then
-              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //'
-              grep -E '^coverage: |^. (tests|pass|fail|skipped) ' "$RUNNER_TEMP/cobertura.txt" | sed 's/^. //' || true
+            if [ -f "$RUNNER_TEMP/coverage.txt" ]; then
+              sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/coverage.txt" | sed 's/^. //'
+              grep -E '^coverage: |^. (tests|pass|fail|skipped) ' "$RUNNER_TEMP/coverage.txt" | sed 's/^. //' || true
             else
               echo 'The test step did not run.'
             fi
